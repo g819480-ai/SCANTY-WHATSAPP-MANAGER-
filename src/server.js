@@ -11,6 +11,7 @@ import authRoutes from "./routes/auth.js";
 import whatsappRoutes from "./routes/whatsapp.js";
 import messagesRoutes from "./routes/messages.js";
 import contactsRoutes from "./routes/contacts.js";
+import archiveRoutes from "./routes/archive.js";
 
 import "./db.js";
 
@@ -49,6 +50,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/whatsapp", whatsappRoutes);
 app.use("/api/messages", messagesRoutes);
 app.use("/api/contacts", contactsRoutes);
+app.use("/api/archive", archiveRoutes);
 
 io.use((socket, next) => {
   try {
