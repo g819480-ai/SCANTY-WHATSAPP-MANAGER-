@@ -271,12 +271,10 @@ function activeSession(){
 }
 
 function saveSessions(){
- localStorage.setItem("scanty_sessions",JSON.stringify(savedSessions));
-}
-
+ localStorage.setItem("scanty_session_vault_v1",JSON.stringify(savedSessions));
 function loadSavedSessions(){
  try{
-  const data=JSON.parse(localStorage.getItem("scanty_sessions")||"[]");
+  const data=JSON.parse(localStorage.getItem("scanty_session_vault_v1")||"[]");
   savedSessions=Array.isArray(data)?data:[];
  }catch{
   savedSessions=[];
