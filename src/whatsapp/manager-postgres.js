@@ -31,7 +31,18 @@ const sessions = new Map();
 let shuttingDown = false;
 
 function logError(label, error) {
-  console.error(label, error?.message || error);
+  console.error(label, error?.stack || error?.message || error);
+}
+
+function logConnection(sessionId, update) {
+  console.log(`[WA ${sessionId}] Connection update:`, {
+    connection: update.connection || "pending",
+    qrReceived: Boolean(update.qr),
+    disconnectCode:
+      update.lastDisconnect?.error?.output?.statusCode || null,
+    disconnectReason:
+      update.lastDisconnect?.error?.message || null
+  });
 }
 
 function isRevocation(message) {
@@ -86,6 +97,10 @@ export async function connectWhatsApp(sessionInternalId, io) {
     existing?.status === "connected" ||
     existing?.status === "connecting"
   ) {
+    console.log(
+      `[WA ${sessionInternalId}] Existing connection: ${existing.status}`
+    );
+
     return getConnectionStatus(sessionInternalId);
   }
 
@@ -98,6 +113,8 @@ export async function connectWhatsApp(sessionInternalId, io) {
   };
 
   sessions.set(sessionInternalId, session);
+
+  console.log(`[WA ${sessionInternalId}] Starting WhatsApp connection.`);
 
   try {
     await updateSessionStatus(sessionInternalId, "connecting");
@@ -119,14 +136,20 @@ export async function connectWhatsApp(sessionInternalId, io) {
         "SCANTY WHATSAPP MANAGER",
         "Chrome",
         "1.0.0"
-      ]
+      ],
+      connectTimeoutMs: 60000,
+      defaultQueryTimeoutMs: 60000,
+      keepAliveIntervalMs: 25000
     });
 
     session.socket = sock;
 
     sock.ev.on("creds.update", () => {
       saveCreds().catch(error => {
-        logError("WhatsApp credential save failed:", error);
+        logError(
+          `[WA ${sessionInternalId}] Credential save failed:`,
+          error
+        );
       });
     });
 
@@ -137,7 +160,10 @@ export async function connectWhatsApp(sessionInternalId, io) {
           : saveWhatsAppMessage(sessionInternalId, message, io);
 
         task.catch(error => {
-          logError("Message processing failed:", error);
+          logError(
+            `[WA ${sessionInternalId}] Message processing failed:`,
+            error
+          );
         });
       }
     });
@@ -151,20 +177,28 @@ export async function connectWhatsApp(sessionInternalId, io) {
           { message: item.update.message },
           io
         ).catch(error => {
-          logError("Message update failed:", error);
+          logError(
+            `[WA ${sessionInternalId}] Message update failed:`,
+            error
+          );
         });
       }
     });
 
     sock.ev.on("messages.delete", event => {
       for (const key of event?.keys || []) {
+        if (!key.remoteJid || !key.id) continue;
+
         markMessageDeleted(
           sessionInternalId,
           key.remoteJid,
           key.id,
           io
         ).catch(error => {
-          logError("Message deletion save failed:", error);
+          logError(
+            `[WA ${sessionInternalId}] Message deletion save failed:`,
+            error
+          );
         });
       }
     });
@@ -175,7 +209,10 @@ export async function connectWhatsApp(sessionInternalId, io) {
         contacts,
         io
       ).catch(error => {
-        logError("Contact processing failed:", error);
+        logError(
+          `[WA ${sessionInternalId}] Contact processing failed:`,
+          error
+        );
       });
     });
 
@@ -185,17 +222,26 @@ export async function connectWhatsApp(sessionInternalId, io) {
         contacts,
         io
       ).catch(error => {
-        logError("Contact processing failed:", error);
+        logError(
+          `[WA ${sessionInternalId}] Contact update failed:`,
+          error
+        );
       });
     });
 
     sock.ev.on("connection.update", async update => {
       if (sessions.get(sessionInternalId) !== session) return;
 
+      logConnection(sessionInternalId, update);
+
       const { connection, lastDisconnect, qr } = update;
 
       if (qr) {
         try {
+          console.log(
+            `[WA ${sessionInternalId}] QR received. Generating image...`
+          );
+
           const qrDataUrl = await QRCode.toDataURL(qr);
 
           if (
@@ -207,12 +253,23 @@ export async function connectWhatsApp(sessionInternalId, io) {
 
           session.qr = qrDataUrl;
 
+          console.log(
+            `[WA ${sessionInternalId}] QR generated successfully.`
+          );
+
           io.to(`session:${sessionInternalId}`).emit(
             "whatsapp:qr",
             { qr: qrDataUrl }
           );
+
+          console.log(
+            `[WA ${sessionInternalId}] QR event emitted to dashboard.`
+          );
         } catch (error) {
-          logError("QR generation failed:", error);
+          logError(
+            `[WA ${sessionInternalId}] QR generation failed:`,
+            error
+          );
         }
       }
 
@@ -250,31 +307,51 @@ export async function connectWhatsApp(sessionInternalId, io) {
             "whatsapp:status",
             { status: "connected" }
           );
+
+          console.log(
+            `[WA ${sessionInternalId}] WhatsApp connected successfully.`
+          );
         } catch (error) {
-          logError("Session activation failed:", error);
+          logError(
+            `[WA ${sessionInternalId}] Session activation failed:`,
+            error
+          );
 
           session.status = "error";
 
           await updateSessionStatus(
             sessionInternalId,
             "error"
-          ).catch(err => logError("Status update failed:", err));
+          ).catch(err => {
+            logError("Status update failed:", err);
+          });
         }
       }
 
       if (connection === "close") {
         session.qr = null;
 
-        // A server shutdown must preserve the saved DB status.
+        console.error(
+          `[WA ${sessionInternalId}] WhatsApp socket closed:`,
+          lastDisconnect?.error?.stack ||
+          lastDisconnect?.error?.message ||
+          "Unknown reason"
+        );
+
+        const statusCode =
+          lastDisconnect?.error?.output?.statusCode;
+
+        console.error(
+          `[WA ${sessionInternalId}] Disconnect status code:`,
+          statusCode || "Unavailable"
+        );
+
         if (shuttingDown || session.manualClose) {
           if (sessions.get(sessionInternalId) === session) {
             sessions.delete(sessionInternalId);
           }
           return;
         }
-
-        const statusCode =
-          lastDisconnect?.error?.output?.statusCode;
 
         const loggedOut =
           statusCode === DisconnectReason.loggedOut;
@@ -287,7 +364,10 @@ export async function connectWhatsApp(sessionInternalId, io) {
           sessionInternalId,
           session.status
         ).catch(error => {
-          logError("Connection status update failed:", error);
+          logError(
+            `[WA ${sessionInternalId}] Status update failed:`,
+            error
+          );
         });
 
         io.to(`session:${sessionInternalId}`).emit(
@@ -299,17 +379,28 @@ export async function connectWhatsApp(sessionInternalId, io) {
         );
 
         if (loggedOut) {
+          console.error(
+            `[WA ${sessionInternalId}] WhatsApp logged out.`
+          );
+
           sessions.delete(sessionInternalId);
           return;
         }
 
         sessions.delete(sessionInternalId);
 
+        console.log(
+          `[WA ${sessionInternalId}] Scheduling reconnect in 3 seconds.`
+        );
+
         session.reconnectTimer = setTimeout(() => {
           if (shuttingDown) return;
 
           connectWhatsApp(sessionInternalId, io).catch(error => {
-            logError("WhatsApp reconnect failed:", error);
+            logError(
+              `[WA ${sessionInternalId}] Reconnect failed:`,
+              error
+            );
           });
         }, 3000);
       }
@@ -325,8 +416,18 @@ export async function connectWhatsApp(sessionInternalId, io) {
       await updateSessionStatus(
         sessionInternalId,
         "error"
-      ).catch(err => logError("Session error status failed:", err));
+      ).catch(err => {
+        logError(
+          `[WA ${sessionInternalId}] Error status update failed:`,
+          err
+        );
+      });
     }
+
+    logError(
+      `[WA ${sessionInternalId}] Connection startup failed:`,
+      error
+    );
 
     throw error;
   }
@@ -405,7 +506,6 @@ export async function stopAllWhatsApp() {
       session.reconnectTimer = null;
     }
 
-    // Remove first so late socket events cannot change saved DB status.
     sessions.delete(sessionInternalId);
 
     try {
