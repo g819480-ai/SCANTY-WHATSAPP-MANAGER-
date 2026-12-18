@@ -69,7 +69,7 @@ router.get("/:internalId/chats", async (req, res) => {
   }
 });
 
-// Retrieve history for one private chat.
+// Retrieve message history, including audio availability.
 router.get(
   "/:internalId/history/:chatId",
   async (req, res) => {
@@ -103,7 +103,9 @@ router.get(
           body,
           direction,
           timestamp,
-          is_deleted
+          is_deleted,
+          media_mime_type,
+          (media_data IS NOT NULL) AS has_media
         FROM messages
         WHERE session_id = $1
           AND chat_id = $2
@@ -131,6 +133,117 @@ router.get(
       res.status(500).json({
         success: false,
         error: "Could not load message history."
+      });
+    }
+  }
+);
+
+// Stream audio only to the authenticated owner of this session.
+router.get(
+  "/:internalId/media/:messageId",
+  async (req, res) => {
+    try {
+      const messageId = req.params.messageId;
+      const chatId = req.query.chatId;
+
+      if (
+        typeof messageId !== "string" ||
+        !messageId ||
+        !isPrivateChat(chatId)
+      ) {
+        return res.status(400).json({
+          success: false,
+          error: "Invalid audio request."
+        });
+      }
+
+      const result = await query(
+        `SELECT media_data, media_mime_type
+         FROM messages
+         WHERE session_id = $1
+           AND chat_id = $2
+           AND message_id = $3
+           AND media_data IS NOT NULL
+         LIMIT 1`,
+        [
+          req.sessionInternalId,
+          chatId,
+          messageId
+        ]
+      );
+
+      if (!result.rowCount) {
+        return res.status(404).json({
+          success: false,
+          error: "Audio not found."
+        });
+      }
+
+      const audio = result.rows[0].media_data;
+      const mimeType =
+        result.rows[0].media_mime_type || "audio/ogg";
+
+      const startHeader = req.headers.range;
+      let start = 0;
+      let end = audio.length - 1;
+
+      res.set({
+        "Content-Type": mimeType,
+        "Accept-Ranges": "bytes",
+        "Cache-Control": "private, no-store",
+        "X-Content-Type-Options": "nosniff"
+      });
+
+      if (startHeader) {
+        const match = /^bytes=(\d*)-(\d*)$/.exec(startHeader);
+
+        if (!match) {
+          return res.status(416).end();
+        }
+
+        if (match[1]) {
+          start = Number(match[1]);
+        }
+
+        if (match[2]) {
+          end = Number(match[2]);
+        }
+
+        if (!match[1] && match[2]) {
+          const suffixLength = Number(match[2]);
+          start = Math.max(0, audio.length - suffixLength);
+          end = audio.length - 1;
+        }
+
+        if (
+          !Number.isSafeInteger(start) ||
+          !Number.isSafeInteger(end) ||
+          start < 0 ||
+          end < start ||
+          start >= audio.length
+        ) {
+          return res.status(416).end();
+        }
+
+        end = Math.min(end, audio.length - 1);
+
+        res.status(206);
+        res.set({
+          "Content-Range": `bytes ${start}-${end}/${audio.length}`,
+          "Content-Length": String(end - start + 1)
+        });
+
+        return res.send(audio.subarray(start, end + 1));
+      }
+
+      res.set("Content-Length", String(audio.length));
+      return res.send(audio);
+    } catch (error) {
+      console.error("Audio playback error:", error.message);
+
+      res.status(500).json({
+        success: false,
+        error: "Could not play audio."
       });
     }
   }
@@ -168,7 +281,9 @@ router.get("/:internalId/search", async (req, res) => {
         body,
         direction,
         timestamp,
-        is_deleted
+        is_deleted,
+        media_mime_type,
+        (media_data IS NOT NULL) AS has_media
       FROM messages
       WHERE session_id = $1
         AND (
