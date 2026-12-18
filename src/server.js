@@ -8,7 +8,9 @@ import { createServer } from "node:http";
 import { Server } from "socket.io";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-
+import {
+  validateAuthEncryptionKey
+} from "./whatsapp/auth-state-postgres.js";
 import sessionsRoutes from "./routes/sessions-postgres.js";
 import messagesRoutes from "./routes/messages-postgres.js";
 import contactsRoutes from "./routes/contacts-postgres.js";
@@ -130,6 +132,10 @@ const PORT = Number(process.env.PORT) || 3000;
 
 async function startServer() {
   try {
+    validateAuthEncryptionKey();
+
+    console.log("WhatsApp auth encryption key validated.");
+
     await initializeDatabase();
 
     const savedSessions = await listReconnectableSessions();
