@@ -1,4 +1,5 @@
 
+import crypto from "node:crypto";
 import db from "../db.js";
 
 function getMessageText(message) {
@@ -27,18 +28,22 @@ function getMessageText(message) {
   return "";
 }
 
-export function saveWhatsAppMessage(userId, message, io) {
+function isPrivateChat(chatId) {
+  return Boolean(
+    chatId &&
+    (
+      chatId.endsWith("@s.whatsapp.net") ||
+      chatId.endsWith("@lid")
+    )
+  );
+}
+
+export function saveWhatsAppMessage(sessionInternalId, message, io) {
   const key = message?.key;
   const chatId = key?.remoteJid;
   const messageId = key?.id;
 
-  if (!chatId || !messageId) return;
-
-  if (
-    chatId.endsWith("@g.us") ||
-    chatId.endsWith("@broadcast") ||
-    chatId === "status@broadcast"
-  ) {
+  if (!sessionInternalId || !messageId || !isPrivateChat(chatId)) {
     return;
   }
 
@@ -57,13 +62,23 @@ export function saveWhatsAppMessage(userId, message, io) {
     message.messageTimestamp || Math.floor(Date.now() / 1000)
   );
 
+  const id = crypto.randomUUID();
+
   const result = db.prepare(`
-    INSERT OR IGNORE INTO messages
-    (id, user_id, chat_id, message_id, sender, body, direction, timestamp)
+    INSERT OR IGNORE INTO messages (
+      id,
+      session_id,
+      chat_id,
+      message_id,
+      sender,
+      body,
+      direction,
+      timestamp
+    )
     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
   `).run(
-    `${userId}:${messageId}`,
-    userId,
+    id,
+    sessionInternalId,
     chatId,
     messageId,
     sender,
@@ -73,7 +88,7 @@ export function saveWhatsAppMessage(userId, message, io) {
   );
 
   if (result.changes > 0) {
-    io.to(`user:${userId}`).emit("message:new", {
+    io.to(`session:${sessionInternalId}`).emit("message:new", {
       chatId,
       messageId,
       sender,
@@ -85,28 +100,27 @@ export function saveWhatsAppMessage(userId, message, io) {
   }
 }
 
-export function markMessageDeleted(userId, chatId, messageId, io) {
-  if (!chatId || !messageId) return;
-
-  if (
-    chatId.endsWith("@g.us") ||
-    chatId.endsWith("@broadcast") ||
-    chatId === "status@broadcast"
-  ) {
+export function markMessageDeleted(
+  sessionInternalId,
+  chatId,
+  messageId,
+  io
+) {
+  if (!sessionInternalId || !messageId || !isPrivateChat(chatId)) {
     return;
   }
 
   const result = db.prepare(`
     UPDATE messages
     SET is_deleted = 1
-    WHERE user_id = ?
+    WHERE session_id = ?
       AND chat_id = ?
       AND message_id = ?
       AND is_deleted = 0
-  `).run(userId, chatId, messageId);
+  `).run(sessionInternalId, chatId, messageId);
 
   if (result.changes > 0) {
-    io.to(`user:${userId}`).emit("message:deleted", {
+    io.to(`session:${sessionInternalId}`).emit("message:deleted", {
       chatId,
       messageId,
       is_deleted: 1
