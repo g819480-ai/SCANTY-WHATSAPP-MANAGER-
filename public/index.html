@@ -401,454 +401,205 @@ async function loadHistory(id){
   $("messages").textContent="Could not load conversation: "+e.message;
  }
 }
-function mediaUrl(messageId,chatId){
+
+const galleryMediaCache=new Map();
+
+async function fetchGalleryMedia(m){
  const s=activeSession();
- return "/api/messages/"+encodeURIComponent(s.internalId)+"/media/"+encodeURIComponent(messageId)+"?chatId="+encodeURIComponent(chatId);
-}
-function createAudioPlayer(message){
- const wrap=document.createElement("div");
- wrap.className="audio-player";
- const audio=document.createElement("audio");
- audio.preload="none";
- let loaded=false;
- let objectUrl=null;
+ if(!s)throw Error("Select a session first.");
+ const cacheKey=s.internalId+"|"+m.chat_id+"|"+m.message_id;
+ if(galleryMediaCache.has(cacheKey))return galleryMediaCache.get(cacheKey);
 
- const play=document.createElement("button");
- play.type="button";
- play.className="audio-play";
- play.textContent="▶";
- play.setAttribute("aria-label","Play audio");
+ const path="/api/messages/"+encodeURIComponent(s.internalId)+
+  "/media/"+encodeURIComponent(m.message_id)+
+  "?chatId="+encodeURIComponent(m.chat_id);
 
- const track=document.createElement("div");
- track.className="audio-track";
- const label=document.createElement("div");
- label.className="audio-label";
- label.textContent="Voice message";
+ const response=await fetch(path,{
+  method:"GET",
+  headers:{"x-session-key":s.accessKey},
+  cache:"no-store"
+ });
 
- const progress=document.createElement("input");
- progress.type="range";
- progress.className="audio-progress";
- progress.min="0";
- progress.max="1000";
- progress.value="0";
+ if(!response.ok){
+  const data=await response.json().catch(()=>({}));
+  throw Error(data.error||"Media request failed ("+response.status+")");
+ }
 
- const duration=document.createElement("div");
- duration.className="audio-duration";
- duration.textContent="0:00";
- track.append(label,progress);
- wrap.append(play,track,duration,audio);
+ const blob=await response.blob();
+ const objectUrl=URL.createObjectURL(blob);
+ galleryMediaCache.set(cacheKey,objectUrl);
+ return objectUrl;
+}
 
- play.addEventListener("click",async()=>{
-  if(!audio.paused){audio.pause();return;}
-  document.querySelectorAll(".audio-player audio").forEach(a=>{if(a!==audio)a.pause();});
-  try{
-   if(!loaded){
-    const s=activeSession();
-    const response=await fetch(mediaUrl(message.messageId,message.chatId),{
-     headers:{"x-session-key":s.accessKey},
-     cache:"no-store"
-    });
-    if(!response.ok)throw Error("Audio request failed ("+response.status+").");
-    const blob=await response.blob();
-    if(!blob.size)throw Error("The saved audio file is empty.");
-    objectUrl=URL.createObjectURL(blob);
-    audio.src=objectUrl;
-    audio.load();
-    loaded=true;
-   }
-   await audio.play();
-   clearNotice();
-  }catch(e){notice("Audio playback failed: "+e.message);}
- });
- audio.addEventListener("play",()=>play.textContent="Ⅱ");
- audio.addEventListener("pause",()=>play.textContent="▶");
- audio.addEventListener("loadedmetadata",()=>duration.textContent=formatDuration(audio.duration));
- audio.addEventListener("timeupdate",()=>{
-  if(Number.isFinite(audio.duration)&&audio.duration>0){
-   progress.value=String(Math.round(audio.currentTime/audio.duration*1000));
-   duration.textContent=formatDuration(audio.currentTime)+" / "+formatDuration(audio.duration);
-  }
- });
- audio.addEventListener("ended",()=>{play.textContent="▶";progress.value="0";});
- audio.addEventListener("error",()=>notice("The saved audio format could not be decoded by this browser."));
- progress.addEventListener("input",()=>{
-  if(Number.isFinite(audio.duration)&&audio.duration>0){
-   audio.currentTime=Number(progress.value)/1000*audio.duration;
-  }
- });
- wrap.addEventListener("DOMNodeRemoved",()=>{
-  if(objectUrl)URL.revokeObjectURL(objectUrl);
- });
- return wrap;
-}
-function appendMessage(m,scroll=true){
- if(m.chatId!==activeChatId)return;
- const box=$("messages");
- const empty=box.querySelector(".empty");
- if(empty)box.innerHTML="";
- let el=document.getElementById("msg-"+CSS.escape(String(m.messageId)));
- if(!el){el=document.createElement("div");el.id="msg-"+m.messageId;box.append(el);}
- el.className="bubble"+(m.direction==="outgoing"?" outgoing":"")+(m.is_deleted?" deleted":"");
- el.innerHTML="";
- if(m.is_deleted){
-  el.textContent="This message was deleted";
- }else{
-  const body=document.createElement("div");
-  body.textContent=m.body||"";
-  el.append(body);
-  if(m.has_media&&m.media_mime_type?.startsWith("audio/")){
-   el.append(createAudioPlayer(m));
-  }
- }
- const time=document.createElement("time");
- time.textContent=fmtTime(m.timestamp);
- el.append(time);
- if(scroll)box.scrollTop=box.scrollHeight;
-}
-function renderMessages(items){
- const box=$("messages");
- box.innerHTML="";
- if(!items.length){
-  box.innerHTML='<div class="empty">No captured messages in this conversation yet.</div>';
-  return;
- }
- items.forEach(m=>appendMessage({
-  chatId:m.chat_id,
-  messageId:m.message_id,
-  body:m.body,
-  direction:m.direction,
-  timestamp:m.timestamp,
-  is_deleted:m.is_deleted,
-  has_media:m.has_media,
-  media_mime_type:m.media_mime_type
- },false));
- box.scrollTop=box.scrollHeight;
-}
-function markDeleted(m){
- if(m.chatId!==activeChatId)return;
- const el=document.getElementById("msg-"+CSS.escape(String(m.messageId)));
- if(el){
-  el.classList.add("deleted");
-  el.textContent="This message was deleted";
- }
-}
-async function loadArchive(){
- const s=activeSession();
- if(!s||s.status!=="connected")return;
- try{
-  const d=await api("/api/archive/"+encodeURIComponent(s.internalId));
-  archivedMessages=d.messages||[];
-  if(showingArchive)renderArchiveList();
- }catch(e){notice("Could not load deleted messages: "+e.message);}
-}
-function renderArchiveList(){
- const list=$("chatList");
- list.innerHTML="";
- $("chatCount").textContent=String(archivedMessages.length);
- if(!archivedMessages.length){
-  list.innerHTML='<div class="empty">No deleted messages have been captured for this session.</div>';
-  return;
- }
- archivedMessages.forEach(m=>{
-  const el=document.createElement("div");
-  el.className="chat-item";
-  const name=document.createElement("div");
-  name.className="chat-name";
-  name.textContent=contactName(m.chat_id);
-  const time=document.createElement("span");
-  time.className="chat-time";
-  time.textContent=fmtTime(m.timestamp);
-  name.append(time);
-  const preview=document.createElement("div");
-  preview.className="chat-preview";
-  preview.textContent=m.body||"Deleted message";
-  el.append(name,preview);
-  el.addEventListener("click",async()=>{
-   showingArchive=false;
-   $("archiveBtn").textContent="Show deleted messages";
-   $("chatSearch").classList.remove("hidden");
-   await openChat(m.chat_id);
-   const target=document.getElementById("msg-"+CSS.escape(String(m.message_id)));
-   if(target)target.scrollIntoView({behavior:"smooth",block:"center"});
-  });
-  list.append(el);
- });
-}
-async function toggleArchive(){
- showingArchive=!showingArchive;
- $("archiveBtn").textContent=showingArchive?"Show chats":"Show deleted messages";
- $("chatSearch").classList.toggle("hidden",showingArchive);
- if(showingArchive){await loadArchive();renderArchiveList();}
- else renderChats();
-}
-</script>
-
-<script>
-async function selectSession(internalId){
- disconnectSocket();
- activeInternalId=internalId;
- activeChatId=null;
- showingArchive=false;
- clearNotice();
- clearQr();
- $("sid").style.display="none";
- $("disconnectBtn").classList.add("hidden");
- $("archiveBtn").textContent="Show deleted messages";
- $("chatSearch").classList.remove("hidden");
- const s=activeSession();
- renderSessions();
- if(!s)return;
- if(s.sessionId){
-  $("sidValue").textContent=s.sessionId;
-  $("sid").style.display="block";
- }
- setStatus("Checking selected session…","CHECKING");
- connectSocket(s);
- try{
-  const d=await api("/api/sessions/pending/"+encodeURIComponent(s.internalId));
-  const state=d.status||d.session?.status||s.status;
-  if(state==="connected"){
-   showConnected(d.sessionId||d.session?.sessionId||s.sessionId);
-  }else{
-   s.status=state||"connecting";
-   saveSessions();
-   renderSessions();
-   setStatus("Session is "+(state||"waiting")+". If a QR is shown, scan it using the authorized WhatsApp account.","WAITING");
-  }
- }catch(e){
-  if(e.message.toLowerCase().includes("not found")){
-   notice("This saved session was not found on the server. It has not been deleted from this browser.");
-  }else{
-   notice("Could not check session: "+e.message);
-  }
-  setStatus("Session status could not be checked.","CHECK FAILED");
- }
-}
-function connectSocket(s){
- disconnectSocket();
- activeSocket=io({
-  auth:{
-   internalId:s.internalId,
-   accessKey:s.accessKey
-  },
-  reconnection:true,
-  reconnectionAttempts:Infinity,
-  reconnectionDelay:1000,
-  reconnectionDelayMax:10000
- });
- activeSocket.on("connect",async()=>{
-  if(activeInternalId!==s.internalId)return;
-  try{
-   const d=await api("/api/sessions/pending/"+encodeURIComponent(s.internalId));
-   if(d.status==="connected")showConnected(d.sessionId||d.session?.sessionId);
-  }catch(e){console.warn("Session status refresh:",e.message);}
- });
- activeSocket.on("connect_error",e=>{
-  if(activeInternalId!==s.internalId)return;
-  console.warn("Socket connection error:",e.message);
-  setStatus("Live connection is reconnecting. Your saved session remains in this browser.","RECONNECTING");
- });
- activeSocket.on("whatsapp:qr",data=>{
-  if(activeInternalId!==s.internalId)return;
-  const qr=typeof data==="string"?data:(data?.qr||data?.image||data?.data);
-  if(qr){
-   const src=qr.startsWith("data:")?qr:"data:image/png;base64,"+qr;
-   showQr(src);
-  }
- });
- activeSocket.on("session:connected",data=>{
-  if(activeInternalId!==s.internalId)return;
-  showConnected(data?.sessionId||data?.session?.sessionId);
- });
- activeSocket.on("whatsapp:status",data=>{
-  if(activeInternalId!==s.internalId)return;
-  const status=data?.status||data?.connection||"";
-  if(status==="open"||status==="connected"){
-   showConnected(data?.sessionId);
-  }else if(status==="close"||status==="closed"||status==="disconnected"){
-   s.status="disconnected";
-   saveSessions();
-   renderSessions();
-   setStatus("WhatsApp disconnected. You can reconnect when ready.","DISCONNECTED");
-  }else if(status){
-   setStatus("WhatsApp status: "+status,"CONNECTING");
-  }
- });
- activeSocket.on("message:new",data=>{
-  if(activeInternalId!==s.internalId)return;
-  const m=data?.message||data;
-  if(!m)return;
-  appendMessage({
-   chatId:m.chatId||m.chat_id,
-   messageId:m.messageId||m.message_id,
-   body:m.body||m.text||"",
-   direction:m.direction,
-   timestamp:m.timestamp,
-   is_deleted:m.is_deleted,
-   has_media:m.has_media||Boolean(m.media_mime_type),
-   media_mime_type:m.media_mime_type
-  });
-  loadChats();
- });
- activeSocket.on("message:deleted",data=>{
-  if(activeInternalId!==s.internalId)return;
-  markDeleted(data?.message||data||{});
-  if(showingArchive)loadArchive();
- });
- activeSocket.on("contact:updated",()=>{
-  if(activeInternalId===s.internalId)loadChats();
- });
-}
-async function createNewSession(){
- if(creating)return;
- creating=true;
- $("createBtn").disabled=true;
- $("createBtn").textContent="Starting connection…";
- clearNotice();
- try{
-  const response=await fetch("/api/sessions",{
-   method:"POST",
-   headers:{"Content-Type":"application/json"}
-  });
-  const d=await response.json().catch(()=>({}));
-  if(!response.ok)throw Error(d.error||"Could not create session.");
-  if(!d.internalId||!d.accessKey)throw Error("The server did not return the session credentials.");
-  const s={
-   internalId:d.internalId,
-   accessKey:d.accessKey,
-   sessionId:null,
-   status:d.status||"connecting",
-   createdAt:Date.now()
-  };
-  savedSessions.unshift(s);
-  saveSessions();
-  renderSessions();
-  await selectSession(s.internalId);
-  setStatus("Session created. Waiting for WhatsApp QR code…","WAITING FOR QR");
- }catch(e){
-  notice("Could not create session: "+e.message);
- }finally{
-  creating=false;
-  $("createBtn").disabled=false;
-  $("createBtn").textContent="＋ Create WhatsApp session";
- }
-}
-async function disconnectActive(){
- const s=activeSession();
- if(!s)return;
- if(!confirm("Disconnect this WhatsApp session? This does not delete its saved message history."))return;
- try{
-  await api("/api/sessions/pending/"+encodeURIComponent(s.internalId)+"/disconnect",{method:"POST"});
-  s.status="disconnected";
-  saveSessions();
-  disconnectSocket();
-  renderSessions();
-  clearQr();
-  $("disconnectBtn").classList.add("hidden");
-  setStatus("Session disconnected. Its saved history remains available.","DISCONNECTED");
- }catch(e){notice("Could not disconnect: "+e.message);}
-}
-function mediaItemUrl(m){
- const s=activeSession();
- return "/api/messages/"+encodeURIComponent(s.internalId)+"/media/"+encodeURIComponent(m.message_id)+"?chatId="+encodeURIComponent(m.chat_id);
-}
 async function loadGallery(){
  const s=activeSession();
+
  if(!s||s.status!=="connected"){
   $("galleryGrid").innerHTML='<div class="gallery-empty">Connect a session to view its media.</div>';
   return;
  }
+
  const grid=$("galleryGrid");
  grid.innerHTML='<div class="gallery-empty">Loading media…</div>';
+
  try{
-  const params=new URLSearchParams({limit:String(galleryLimit),offset:String(galleryOffset)});
+  const params=new URLSearchParams({
+   limit:String(galleryLimit),
+   offset:String(galleryOffset)
+  });
+
   if(galleryKind)params.set("kind",galleryKind);
+
   const q=$("gallerySearch").value.trim();
   if(q)params.set("q",q);
-  const d=await api("/api/messages/"+encodeURIComponent(s.internalId)+"/media-gallery?"+params.toString());
+
+  const d=await api(
+   "/api/messages/"+encodeURIComponent(s.internalId)+
+   "/media-gallery?"+params.toString()
+  );
+
+  if(activeInternalId!==s.internalId)return;
+
   grid.innerHTML="";
   const items=d.media||[];
+
   if(!items.length){
    grid.innerHTML='<div class="gallery-empty">No saved media found for this filter. New media can appear here after it is received and saved.</div>';
    return;
   }
+
   items.forEach(m=>{
    const card=document.createElement("div");
    card.className="gallery-card";
-   const url=mediaItemUrl(m);
+
    const mime=m.media_mime_type||"";
-   let preview;
-   if(mime.startsWith("image/")){
-    preview=document.createElement("img");
-    preview.src=url;
-    preview.loading="lazy";
-    preview.className="gallery-preview";
-    preview.alt=m.media_file_name||"WhatsApp image";
-    preview.onerror=()=>{preview.alt="Preview unavailable";};
-   }else if(mime.startsWith("video/")){
-    preview=document.createElement("video");
-    preview.src=url;
-    preview.preload="metadata";
-    preview.className="gallery-preview";
-    preview.controls=true;
-   }else{
-    preview=document.createElement("div");
-    preview.className="gallery-preview";
-    preview.style.display="grid";
-    preview.style.placeItems="center";
-    preview.style.fontSize="30px";
-    preview.textContent=mime.startsWith("audio/")?"🎵":(m.media_kind==="sticker"?"✨":"📄");
-   }
+   const preview=document.createElement("div");
+   preview.className="gallery-preview";
+   preview.style.display="grid";
+   preview.style.placeItems="center";
+   preview.style.fontSize="30px";
+
+   preview.textContent=mime.startsWith("image/")?"Loading image…":
+    (mime.startsWith("video/")?"Loading video…":
+    (mime.startsWith("audio/")?"🎵":
+    (m.media_kind==="sticker"?"✨":"📄")));
+
    card.append(preview);
+
    if(mime.startsWith("audio/")){
     const audio=document.createElement("audio");
     audio.controls=true;
     audio.preload="none";
-    audio.src=url;
     audio.style.width="100%";
     card.append(audio);
+
+    fetchGalleryMedia(m).then(url=>{
+     if(!audio.isConnected)return;
+     audio.src=url;
+    }).catch(()=>{
+     preview.textContent="Audio preview unavailable";
+    });
+
+   }else if(mime.startsWith("image/")||mime.startsWith("video/")){
+    fetchGalleryMedia(m).then(url=>{
+     if(!preview.isConnected)return;
+
+     let media;
+
+     if(mime.startsWith("image/")){
+      media=document.createElement("img");
+      media.alt=m.media_file_name||"WhatsApp image";
+      media.loading="lazy";
+     }else{
+      media=document.createElement("video");
+      media.controls=true;
+      media.preload="metadata";
+     }
+
+     media.className="gallery-preview";
+     media.src=url;
+     preview.replaceWith(media);
+
+    }).catch(()=>{
+     if(preview.isConnected)preview.textContent="Preview unavailable";
+    });
    }
+
    const name=document.createElement("div");
    name.className="gallery-name";
    name.textContent=m.media_file_name||m.body||m.media_kind||"Media";
+
    const meta=document.createElement("div");
    meta.className="gallery-meta";
    meta.textContent=contactName(m.chat_id)+" · "+fmtTime(m.timestamp);
+
    const open=document.createElement("button");
    open.className="gallery-open";
    open.textContent="Open media";
-   open.addEventListener("click",()=>openGalleryViewer(url,mime));
+
+   open.addEventListener("click",async()=>{
+    open.disabled=true;
+
+    try{
+     const url=await fetchGalleryMedia(m);
+     if(activeInternalId===s.internalId){
+      openGalleryViewer(url,mime);
+     }
+    }catch(e){
+     notice("Could not open media: "+e.message);
+    }finally{
+     open.disabled=false;
+    }
+   });
+
    card.append(name,meta,open);
    grid.append(card);
   });
+
  }catch(e){
-  grid.innerHTML='<div class="gallery-empty">Could not load gallery: '+escapeText(e.message)+'</div>';
+  if(activeInternalId===s.internalId){
+   grid.innerHTML='<div class="gallery-empty">Could not load gallery: '+escapeText(e.message)+'</div>';
+  }
  }
 }
+
 function openGalleryViewer(url,mime){
  const host=$("galleryViewerContent");
  host.innerHTML="";
+
  let el;
+
  if(mime.startsWith("image/")){
   el=document.createElement("img");
   el.src=url;
+
  }else if(mime.startsWith("video/")){
   el=document.createElement("video");
   el.src=url;
   el.controls=true;
   el.autoplay=true;
+
  }else if(mime.startsWith("audio/")){
   el=document.createElement("audio");
   el.src=url;
   el.controls=true;
   el.autoplay=true;
+
  }else{
-  window.open(url,"_blank","noopener");
+  const link=document.createElement("a");
+  link.href=url;
+  link.target="_blank";
+  link.rel="noopener";
+  link.textContent="Open or download document";
+  host.append(link);
+  $("galleryViewer").classList.add("active");
   return;
  }
+
  host.append(el);
  $("galleryViewer").classList.add("active");
 }
+
 function closeGalleryViewer(){
  $("galleryViewer").classList.remove("active");
  $("galleryViewerContent").innerHTML="";
