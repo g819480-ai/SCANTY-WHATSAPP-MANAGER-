@@ -2,6 +2,7 @@
 import "dotenv/config";
 import express from "express";
 import helmet from "helmet";
+import { getSessionQr } from "./whatsapp/manager.js";
 import cors from "cors";
 import { createServer } from "node:http";
 import { Server } from "socket.io";
@@ -79,7 +80,11 @@ io.use((socket, next) => {
 
 io.on("connection", socket => {
   socket.join(`session:${socket.sessionInternalId}`);
+  const savedQr = getSessionQr(socket.sessionInternalId);
 
+  if (savedQr) {
+    socket.emit("whatsapp:qr", { qr: savedQr });
+  }
   console.log("Private WhatsApp session socket connected.");
 
   socket.on("disconnect", () => {
