@@ -46,6 +46,7 @@ button{cursor:pointer}
 .chats{border-right:1px solid var(--line);min-width:0}
 .chathead,.conversation-head{padding:15px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
 .chathead h3,.conversation-head h3{font-size:14px;margin:0}
+.archive-toggle{width:100%;margin-top:9px;padding:9px 10px;font-size:11px;border-radius:9px}
 .search{width:100%;margin-top:10px;background:#0b141c;border:1px solid var(--line);border-radius:9px;padding:10px;color:var(--text)}
 .chat-list{max-height:570px;overflow:auto}
 .chat-item{padding:13px 14px;border-bottom:1px solid rgba(255,255,255,.045);cursor:pointer}
@@ -136,6 +137,7 @@ button{cursor:pointer}
   <div class="chathead">
    <div style="width:100%">
     <h3>Chats <span id="chatCount" class="muted">0</span></h3>
+    <button id="archiveBtn" class="secondary archive-toggle" type="button">Show deleted messages</button>
     <input id="chatSearch" class="search" placeholder="Search chats">
    </div>
   </div>
@@ -175,6 +177,8 @@ let activeInternalId=null;
 let activeSocket=null;
 let chats=[];
 let contacts=[];
+let archivedMessages=[];
+let showingArchive=false;
 let activeChatId=null;
 let creating=false;
 
@@ -311,6 +315,7 @@ function formatDuration(seconds){
 
 function renderChats(){
  const list=$("chatList");
+ if(showingArchive){renderArchiveList();return;}
  const q=$("chatSearch").value.trim().toLowerCase();
  list.innerHTML="";
 
@@ -353,6 +358,78 @@ function renderChats(){
   el.onclick=()=>openChat(c.chat_id);
   list.append(el);
  });
+}
+
+function renderArchiveList(){
+ const list=$("chatList");
+ list.innerHTML="";
+ $("chatCount").textContent=String(archivedMessages.length);
+
+ if(!archivedMessages.length){
+  list.innerHTML='<div class="empty">No deleted messages have been captured for this session.</div>';
+  return;
+ }
+
+ archivedMessages.forEach(m=>{
+  const el=document.createElement("div");
+  el.className="chat-item";
+
+  const name=document.createElement("div");
+  name.className="chat-name";
+  name.textContent=contactName(m.chat_id);
+
+  const time=document.createElement("span");
+  time.className="chat-time";
+  time.textContent=fmtTime(m.timestamp);
+  name.append(time);
+
+  const preview=document.createElement("div");
+  preview.className="chat-preview";
+  preview.textContent=m.body||"Deleted message";
+
+  el.append(name,preview);
+
+  el.addEventListener("click",async()=>{
+   showingArchive=false;
+   $("archiveBtn").textContent="Show deleted messages";
+   $("chatSearch").classList.remove("hidden");
+
+   await openChat(m.chat_id);
+
+   const target=document.getElementById("msg-"+m.message_id);
+   if(target)target.scrollIntoView({behavior:"smooth",block:"center"});
+  });
+
+  list.append(el);
+ });
+}
+
+async function loadArchive(){
+ const s=activeSession();
+ if(!s||s.status!=="connected")return;
+
+ try{
+  const d=await api("/api/archive/"+encodeURIComponent(s.internalId));
+  archivedMessages=d.messages||[];
+
+  if(showingArchive)renderArchiveList();
+ }catch(e){
+  notice("Could not load deleted messages: "+e.message);
+ }
+}
+
+async function toggleArchive(){
+ showingArchive=!showingArchive;
+
+ $("archiveBtn").textContent=showingArchive?"Show chats":"Show deleted messages";
+ $("chatSearch").classList.toggle("hidden",showingArchive);
+
+ if(showingArchive){
+  await loadArchive();
+  renderArchiveList();
+ }else{
+  renderChats();
+ }
 }
 
 async function api(path){
@@ -668,6 +745,11 @@ async function selectSession(id){
  activeChatId=null;
  chats=[];
  contacts=[];
+ archivedMessages=[];
+ showingArchive=false;
+
+ $("archiveBtn").textContent="Show deleted messages";
+ $("chatSearch").classList.remove("hidden");
 
  renderSessions();
 
@@ -776,7 +858,12 @@ async function selectSession(id){
   appendMessage(m);
  });
 
- activeSocket.on("message:deleted",markDeleted);
+ activeSocket.on("message:deleted",m=>{
+  if(activeInternalId!==id)return;
+  markDeleted(m);
+  loadArchive();
+ });
+
  activeSocket.on("contact:updated",()=>loadChats());
 }
 
@@ -863,6 +950,7 @@ async function disconnectActive(){
  }
 }
 
+$("archiveBtn").addEventListener("click",toggleArchive);
 $("createBtn").addEventListener("click",createSession);
 $("disconnectBtn").addEventListener("click",disconnectActive);
 $("chatSearch").addEventListener("input",renderChats);
