@@ -36,12 +36,9 @@ function authenticatePending(req, res, next) {
   next();
 }
 
-// Create a pending session and start its WhatsApp QR connection.
 router.post("/", createLimiter, async (req, res) => {
-  let session;
-
   try {
-    session = createSession();
+    const session = createSession();
 
     await connectWhatsApp(session.id, req.app.get("io"));
 
@@ -62,14 +59,11 @@ router.post("/", createLimiter, async (req, res) => {
   }
 });
 
-// Check the status of a pending or connected session.
 router.get(
   "/pending/:internalId",
   authenticatePending,
   (req, res) => {
-    const session = getSessionByInternalId(
-      req.params.internalId
-    );
+    const session = getSessionByInternalId(req.params.internalId);
 
     if (!session) {
       return res.status(404).json({
@@ -78,8 +72,14 @@ router.get(
       });
     }
 
+    // Return fields at the top level for the dashboard,
+    // while retaining the nested session object for compatibility.
     res.json({
       success: true,
+      status: session.status,
+      sessionId: session.session_id,
+      phoneNumber: session.phone_number,
+      connectedAt: session.connected_at,
       session: {
         status: session.status,
         sessionId: session.session_id,
@@ -90,15 +90,12 @@ router.get(
   }
 );
 
-// Disconnect this session without deleting its saved authentication.
 router.post(
   "/pending/:internalId/disconnect",
   authenticatePending,
   async (req, res) => {
     try {
-      const result = await disconnectWhatsApp(
-        req.params.internalId
-      );
+      const result = await disconnectWhatsApp(req.params.internalId);
 
       res.json({
         success: true,
