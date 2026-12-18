@@ -2,7 +2,6 @@
 import "dotenv/config";
 import express from "express";
 import helmet from "helmet";
-import { getSessionQr } from "./whatsapp/manager.js";
 import cors from "cors";
 import { createServer } from "node:http";
 import { Server } from "socket.io";
@@ -10,6 +9,11 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import sessionsRoutes from "./routes/sessions.js";
+import messagesRoutes from "./routes/messages.js";
+import contactsRoutes from "./routes/contacts.js";
+import archiveRoutes from "./routes/archive.js";
+
+import { getSessionQr } from "./whatsapp/manager.js";
 import { verifyPendingSessionKey } from "./whatsapp/session-store.js";
 
 import "./db.js";
@@ -53,8 +57,17 @@ app.get("/api/health", (req, res) => {
   });
 });
 
-// Only the new session-based API is enabled.
+// WhatsApp session creation and connection.
 app.use("/api/sessions", sessionsRoutes);
+
+// Session-isolated message history and search.
+app.use("/api/messages", messagesRoutes);
+
+// Session-isolated contacts and search.
+app.use("/api/contacts", contactsRoutes);
+
+// Session-isolated deleted-message archive.
+app.use("/api/archive", archiveRoutes);
 
 // Authenticate every live socket with its private session key.
 io.use((socket, next) => {
@@ -80,11 +93,13 @@ io.use((socket, next) => {
 
 io.on("connection", socket => {
   socket.join(`session:${socket.sessionInternalId}`);
+
   const savedQr = getSessionQr(socket.sessionInternalId);
 
   if (savedQr) {
     socket.emit("whatsapp:qr", { qr: savedQr });
   }
+
   console.log("Private WhatsApp session socket connected.");
 
   socket.on("disconnect", () => {
