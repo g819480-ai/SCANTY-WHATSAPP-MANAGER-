@@ -5,6 +5,12 @@ import helmet from "helmet";
 import cors from "cors";
 import { createServer } from "http";
 import { Server } from "socket.io";
+import authRoutes from "./routes/auth.js";
+import db from "./db.js";
+
+if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
+  throw new Error("JWT_SECRET must contain at least 32 characters");
+}
 
 const app = express();
 const server = createServer(app);
@@ -26,10 +32,11 @@ app.get("/api/health", (req, res) => {
   res.json({
     success: true,
     application: "SCANTY WHATSAPP MANAGER",
-    whatsappEngine: "Baileys",
     status: "running"
   });
 });
+
+app.use("/api/auth", authRoutes);
 
 io.on("connection", (socket) => {
   console.log("Dashboard client connected:", socket.id);
