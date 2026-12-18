@@ -3,10 +3,13 @@ import "dotenv/config";
 import express from "express";
 import helmet from "helmet";
 import cors from "cors";
+import jwt from "jsonwebtoken";
 import { createServer } from "http";
 import { Server } from "socket.io";
+
 import authRoutes from "./routes/auth.js";
-import db from "./db.js";
+import whatsappRoutes from "./routes/whatsapp.js";
+import "./db.js";
 
 if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
   throw new Error("JWT_SECRET must contain at least 32 characters");
@@ -24,6 +27,8 @@ const io = new Server(server, {
   }
 });
 
+app.set("io", io);
+
 app.use(helmet());
 app.use(cors({ origin: allowedOrigin }));
 app.use(express.json({ limit: "1mb" }));
@@ -37,13 +42,28 @@ app.get("/api/health", (req, res) => {
 });
 
 app.use("/api/auth", authRoutes);
+app.use("/api/whatsapp", whatsappRoutes);
+
+io.use((socket, next) => {
+  try {
+    const token = socket.handshake.auth?.token;
+
+    if (!token) {
+      return next(new Error("Authentication required"));
+    }
+
+    const payload = jwt.verify(token, process.env.JWT_SECRET);
+
+    socket.userId = payload.sub;
+    next();
+  } catch {
+    next(new Error("Invalid authentication token"));
+  }
+});
 
 io.on("connection", (socket) => {
-  console.log("Dashboard client connected:", socket.id);
-
-  socket.on("disconnect", () => {
-    console.log("Dashboard client disconnected:", socket.id);
-  });
+  socket.join(`user:${socket.userId}`);
+  console.log("Authenticated dashboard connected");
 });
 
 const PORT = Number(process.env.PORT) || 3000;
