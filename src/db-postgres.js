@@ -18,13 +18,16 @@ const pool = new Pool({
 });
 
 pool.on("error", error => {
-  console.error("PostgreSQL idle connection error:", error.message);
+  console.error(
+    "PostgreSQL idle connection error:",
+    error.message
+  );
 });
 
 const sleep = ms =>
   new Promise(resolve => setTimeout(resolve, ms));
 
-async function retry(operation, label) {
+async function retryStartup(operation) {
   let delay = 1000;
 
   for (let attempt = 1; attempt <= 8; attempt++) {
@@ -32,11 +35,13 @@ async function retry(operation, label) {
       return await operation();
     } catch (error) {
       console.error(
-        `${label} attempt ${attempt} failed:`,
+        `PostgreSQL startup attempt ${attempt} failed:`,
         error.message
       );
 
-      if (attempt === 8) throw error;
+      if (attempt === 8) {
+        throw error;
+      }
 
       await sleep(delay);
       delay = Math.min(delay * 2, 30000);
@@ -45,7 +50,7 @@ async function retry(operation, label) {
 }
 
 export async function initializeDatabase() {
-  await retry(async () => {
+  await retryStartup(async () => {
     const client = await pool.connect();
 
     try {
@@ -109,18 +114,19 @@ export async function initializeDatabase() {
         ON session_registry(status);
       `);
 
-      console.log("PostgreSQL connected and schema initialized.");
+      console.log(
+        "PostgreSQL connected and schema initialized."
+      );
     } finally {
       client.release();
     }
-  }, "PostgreSQL connection");
+  });
 }
 
+// Do not blindly retry writes. The pool manages connections;
+// a failed request can be retried safely by a later operation.
 export async function query(text, params = []) {
-  return retry(
-    () => pool.query(text, params),
-    "PostgreSQL query"
-  );
+  return pool.query(text, params);
 }
 
 export async function closeDatabase() {
