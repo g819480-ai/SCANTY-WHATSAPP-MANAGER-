@@ -59,7 +59,29 @@ async function api(path){const s=activeSession();if(!s)throw Error("Select a ses
 async function loadChats(){const s=activeSession();if(!s||s.status!=="connected")return;try{const [a,b]=await Promise.all([api("/api/messages/"+encodeURIComponent(s.internalId)+"/chats"),api("/api/contacts/"+encodeURIComponent(s.internalId))]);chats=a.chats||[];contacts=b.contacts||[];renderChats();if(activeChatId&&chats.some(c=>c.chat_id===activeChatId))await loadHistory(activeChatId);else if(chats.length&&!activeChatId)await openChat(chats[0].chat_id)}catch(e){notice("Could not load chats: "+e.message)}}
 async function openChat(id){activeChatId=id;$("conversationName").textContent=contactName(id);$("conversationSub").textContent=id;renderChats();await loadHistory(id)}
 async function loadHistory(id){try{const s=activeSession();if(!s)return;const d=await api("/api/messages/"+encodeURIComponent(s.internalId)+"/history/"+encodeURIComponent(id));renderMessages(d.messages||[])}catch(e){$("messages").textContent="Could not load conversation: "+e.message}}
-function renderMessages(items){const box=$("messages");box.innerHTML="";if(!items.length){box.innerHTML='<div class="empty">No captured messages in this conversation yet.</div>';return}items.forEach(m=>appendMessage(m,false));box.scrollTop=box.scrollHeight}
+function renderMessages(items){
+  const box=$("messages");
+  box.innerHTML="";
+
+  if(!items.length){
+    box.innerHTML='<div class="empty">No captured messages in this conversation yet.</div>';
+    return;
+  }
+
+  items.forEach(m=>{
+    appendMessage({
+      chatId: m.chat_id,
+      messageId: m.message_id,
+      sender: m.sender,
+      body: m.body,
+      direction: m.direction,
+      timestamp: m.timestamp,
+      is_deleted: m.is_deleted
+    }, false);
+  });
+
+  box.scrollTop=box.scrollHeight;
+}
 function appendMessage(m,scroll=true){if(m.chatId!==activeChatId)return;const box=$("messages");const empty=box.querySelector(".empty");if(empty)box.innerHTML="";let el=document.getElementById("msg-"+m.messageId);if(!el){el=document.createElement("div");el.id="msg-"+m.messageId;box.append(el)}el.className="bubble"+(m.direction==="outgoing"?" outgoing":"")+(m.is_deleted?" deleted":"");el.textContent=m.is_deleted?"This message was deleted":(m.body||"");const time=document.createElement("time");time.textContent=fmtTime(m.timestamp);el.append(time);if(scroll)box.scrollTop=box.scrollHeight}
 function markDeleted(m){if(m.chatId!==activeChatId)return;const el=document.getElementById("msg-"+m.messageId);if(el){el.classList.add("deleted");el.textContent="This message was deleted"}}
 async function selectSession(id){disconnectSocket();clearNotice();activeInternalId=id;activeChatId=null;chats=[];contacts=[];renderSessions();$("sid").style.display="none";$("disconnectBtn").classList.add("hidden");clearQr();$("chatList").innerHTML='<div class="empty">Loading session…</div>';$("messages").innerHTML='<div class="empty">Select a conversation.</div>';const s=activeSession();if(!s)return;if(s.sessionId){$("sidValue").textContent=s.sessionId;$("sid").style.display="block"}setStatus("Checking session…","CONNECTING");activeSocket=io({auth:{internalId:s.internalId,accessKey:s.accessKey}});activeSocket.on("connect",async()=>{try{const d=await api("/api/sessions/pending/"+encodeURIComponent(s.internalId));s.status=d.status||s.status;if(d.sessionId)showConnected(d.sessionId);else{saveSessions();renderSessions();setStatus("Waiting for WhatsApp QR code. No account is linked yet.","WAITING");$("chatList").innerHTML='<div class="empty">Connect this WhatsApp account to start capturing messages.</div>'}}catch(e){notice(e.message);setStatus("Could not verify session","ERROR")}});activeSocket.on("connect_error",e=>{notice("Dashboard connection failed: "+e.message);setStatus("Dashboard connection error","ERROR")});activeSocket.on("whatsapp:qr",d=>{if(activeInternalId===id&&d?.qr)showQr(d.qr)});activeSocket.on("session:connected",d=>{if(activeInternalId===id&&d?.sessionId)showConnected(d.sessionId)});activeSocket.on("whatsapp:status",d=>{if(activeInternalId!==id||!d)return;if(d.status!=="connected"){s.status=d.status;saveSessions();renderSessions();setStatus("WhatsApp status: "+d.status,d.status.toUpperCase())}});activeSocket.on("message:new",m=>{if(activeInternalId!==id)return;const c=chats.find(x=>x.chat_id===m.chatId);if(c){c.last_message=m.body;c.last_message_direction=m.direction;c.last_message_time=m.timestamp}else chats.unshift({chat_id:m.chatId,last_message:m.body,last_message_direction:m.direction,last_message_time:m.timestamp,message_count:1});renderChats();appendMessage(m)});activeSocket.on("message:deleted",markDeleted);activeSocket.on("contact:updated",()=>loadChats())}
