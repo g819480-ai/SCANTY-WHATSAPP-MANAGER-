@@ -3,6 +3,7 @@ import "dotenv/config";
 import express from "express";
 import helmet from "helmet";
 import cors from "cors";
+import sessionsRoutes from "./routes/sessions.js";
 import jwt from "jsonwebtoken";
 import { createServer } from "http";
 import { Server } from "socket.io";
@@ -65,7 +66,7 @@ app.use("/api/whatsapp", whatsappRoutes);
 app.use("/api/messages", messagesRoutes);
 app.use("/api/contacts", contactsRoutes);
 app.use("/api/archive", archiveRoutes);
-
+app.use("/api/sessions", sessionsRoutes);
 // Authenticate dashboard socket connections.
 io.use((socket, next) => {
   try {
