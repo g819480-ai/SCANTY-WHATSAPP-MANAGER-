@@ -10,6 +10,8 @@ import { Server } from "socket.io";
 import authRoutes from "./routes/auth.js";
 import whatsappRoutes from "./routes/whatsapp.js";
 import messagesRoutes from "./routes/messages.js";
+import contactsRoutes from "./routes/contacts.js";
+
 import "./db.js";
 
 if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
@@ -46,6 +48,7 @@ app.get("/api/health", (req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/whatsapp", whatsappRoutes);
 app.use("/api/messages", messagesRoutes);
+app.use("/api/contacts", contactsRoutes);
 
 io.use((socket, next) => {
   try {
