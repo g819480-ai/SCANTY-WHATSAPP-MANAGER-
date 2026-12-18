@@ -132,11 +132,8 @@ export async function connectWhatsApp(sessionInternalId, io) {
       printQRInTerminal: false,
       markOnlineOnConnect: false,
       syncFullHistory: false,
-      browser: [
-        "SCANTY WHATSAPP MANAGER",
-        "Chrome",
-        "1.0.0"
-      ],
+      browser: ["Mac OS", "Chrome", "1.0.0"],
+
       connectTimeoutMs: 60000,
       defaultQueryTimeoutMs: 60000,
       keepAliveIntervalMs: 25000
