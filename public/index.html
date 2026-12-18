@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -32,13 +33,10 @@ button{cursor:pointer}
 .small{font-size:12px}
 .primary,.secondary{border:0;border-radius:12px;padding:12px 15px;font-weight:750;transition:.18s ease}
 .primary{background:linear-gradient(115deg,#18b77e,#07865b);color:white;width:100%;margin:16px 0;box-shadow:0 7px 16px rgba(8,145,96,.17)}
-.primary:hover{filter:brightness(1.04);transform:translateY(-1px)}
 .primary:disabled{opacity:.6;cursor:wait}
 .secondary{background:#f5faf7;border:1px solid #dce9e2;color:#28513f}
-.secondary:hover{background:#eaf5ef}
 .session-list{display:grid;gap:10px}
-.session-item{padding:14px;border:1px solid var(--line);border-radius:13px;background:#fbfdfc;cursor:pointer;transition:.18s ease}
-.session-item:hover{border-color:#9bd8bb;transform:translateY(-1px)}
+.session-item{padding:14px;border:1px solid var(--line);border-radius:13px;background:#fbfdfc;cursor:pointer}
 .session-item.active{border-color:#61c69a;background:#effaf4;box-shadow:inset 3px 0 var(--green)}
 .session-title{font-size:13px;font-weight:800;overflow-wrap:anywhere}
 .session-meta,.session-state{font-size:11px;margin-top:6px}
@@ -51,7 +49,7 @@ button{cursor:pointer}
 .pill{font-size:10px;font-weight:850;color:var(--green-dark);background:var(--green-light);border:1px solid #c9ebd8;border-radius:30px;padding:8px 12px}
 .connection-inner{text-align:center;padding:24px 8px 8px}
 .status{font-size:13px;color:#60766b;line-height:1.6}
-.qr{display:none;width:190px;height:190px;object-fit:contain;background:white;padding:8px;border-radius:13px;border:1px solid var(--line);box-shadow:0 8px 22px rgba(0,0,0,.08);margin:14px auto}
+.qr{display:none;width:190px;height:190px;object-fit:contain;background:white;padding:8px;border-radius:13px;border:1px solid var(--line);margin:14px auto}
 .sid{display:none;margin:14px auto;padding:12px;border:1px solid #b9e4ca;border-radius:12px;background:#f0faf4;max-width:320px}
 .sid strong{display:block;color:var(--green-dark);font-size:18px;overflow-wrap:anywhere;margin-top:5px}
 .chatbox{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:540px}
@@ -60,10 +58,8 @@ button{cursor:pointer}
 .chathead h3,.conversation-head h3{font-size:15px;margin:0}
 .archive-toggle{width:100%;margin-top:12px;padding:10px;font-size:12px}
 .search{width:100%;margin-top:10px;background:#f8fbf9;border:1px solid var(--line);border-radius:11px;padding:11px;color:var(--text);outline:none}
-.search:focus{border-color:#77cba1;box-shadow:0 0 0 3px #e7f7ee}
-.search::placeholder{color:#9aa9a1}
 .chat-list{max-height:620px;overflow:auto;background:white}
-.chat-item{padding:14px;border-bottom:1px solid #f0f4f1;cursor:pointer;transition:background .15s}
+.chat-item{padding:14px;border-bottom:1px solid #f0f4f1;cursor:pointer}
 .chat-item:hover{background:#f6fbf8}
 .chat-item.active{background:#eaf7ef}
 .chat-name{font-size:13px;font-weight:800;color:#21392e}
@@ -71,12 +67,12 @@ button{cursor:pointer}
 .chat-time{font-size:10px;color:var(--muted);float:right}
 .conversation{display:flex;flex-direction:column;min-width:0;min-height:540px;background:white}
 .messages{flex:1;overflow:auto;padding:18px;background-color:#f5f9f7;background-image:radial-gradient(#dfeae4 .7px,transparent .7px);background-size:16px 16px;display:flex;flex-direction:column;gap:10px}
-.bubble{max-width:min(78%,520px);min-width:110px;padding:11px 13px;border-radius:14px;background:white;color:#263a30;border:1px solid #e4ece7;box-shadow:0 2px 6px rgba(28,60,43,.035);font-size:13px;line-height:1.55;overflow-wrap:anywhere;align-self:flex-start}
+.bubble{max-width:min(78%,520px);min-width:110px;padding:11px 13px;border-radius:14px;background:white;color:#263a30;border:1px solid #e4ece7;font-size:13px;line-height:1.55;overflow-wrap:anywhere;align-self:flex-start}
 .bubble.outgoing{align-self:flex-end;background:#e0f5e9;color:#173e2c;border-color:#c9ead7}
 .bubble.deleted{background:#fff4f2;color:#a0443c;border-color:#f2d8d3;font-style:italic}
 .bubble time{display:block;text-align:right;font-size:9px;color:#84958c;margin-top:6px}
 .audio-player{display:flex;align-items:center;gap:9px;margin-top:7px;min-width:190px;max-width:100%}
-.audio-play{width:38px;height:38px;flex:0 0 38px;border:0;border-radius:50%;background:var(--green);color:white;font-size:16px;font-weight:900;box-shadow:0 3px 9px rgba(11,155,104,.2)}
+.audio-play{width:38px;height:38px;flex:0 0 38px;border:0;border-radius:50%;background:var(--green);color:white;font-size:16px;font-weight:900}
 .audio-track{min-width:0;flex:1}
 .audio-progress{width:100%;height:5px;accent-color:var(--green);cursor:pointer}
 .audio-duration{font-size:10px;color:#61766a;white-space:nowrap}
@@ -86,9 +82,6 @@ button{cursor:pointer}
 .notice{display:none;color:#9b342f;background:#fff1ef;border:1px solid #f1d1cc;border-radius:10px;padding:11px;font-size:12px;margin-top:12px}
 .foot{color:#91a098;font-size:10px;text-align:center;margin:18px 0}
 .hidden{display:none!important}
-button:focus-visible,input:focus-visible{outline:3px solid rgba(11,155,104,.22);outline-offset:2px}
-
-/* Media gallery */
 .gallery-panel{padding:16px;background:#fff}
 .gallery-toolbar{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0}
 .gallery-filter{border:1px solid var(--line);background:#f6faf7;color:#315442;border-radius:20px;padding:8px 13px;font-size:12px;font-weight:750}
@@ -101,7 +94,6 @@ button:focus-visible,input:focus-visible{outline:3px solid rgba(11,155,104,.22);
 .gallery-meta{font-size:10px;color:var(--muted);margin-top:4px}
 .gallery-open{border:0;background:#e8f7ef;color:#087b54;border-radius:8px;padding:8px;width:100%;margin-top:8px;font-size:11px;font-weight:750}
 .gallery-empty{padding:30px;text-align:center;color:var(--muted);font-size:12px}
-.gallery-nav{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
 .gallery-viewer{position:fixed;inset:0;background:rgba(15,35,25,.88);z-index:1000;display:none;align-items:center;justify-content:center;padding:18px}
 .gallery-viewer.active{display:flex}
 .gallery-viewer-inner{background:white;border-radius:16px;padding:12px;max-width:95vw;max-height:90vh;overflow:auto}
@@ -134,74 +126,48 @@ button:focus-visible,input:focus-visible{outline:3px solid rgba(11,155,104,.22);
  <div class="brand">SCANTY <span>MANAGER</span></div>
  <div class="topright">Private WhatsApp workspace</div>
 </header>
-
 <div class="layout">
 <aside class="panel side">
  <h3>Your sessions</h3>
  <div class="muted small">Independent WhatsApp connections</div>
  <button class="primary" id="createBtn">＋ Create WhatsApp session</button>
- <div id="sessionList" class="session-list">
-  <div class="empty">No sessions saved.</div>
- </div>
- <div class="side-note">
-  Session access keys stay in this browser. Keep this device private.
-  Only link accounts you own or are authorized to manage.
- </div>
+ <div id="sessionList" class="session-list"><div class="empty">Loading saved sessions…</div></div>
+ <div class="side-note">Session access keys stay in this browser. Keep this device private. Only link accounts you own or are authorized to manage.</div>
 </aside>
-
 <main class="main">
 <section class="panel connection">
  <div class="section-head">
-  <div>
-   <h2>Connection center</h2>
-   <div class="muted small">Link and monitor your selected session</div>
-  </div>
+  <div><h2>Connection center</h2><div class="muted small">Link and monitor your selected session</div></div>
   <span class="pill" id="badge">READY</span>
  </div>
  <div class="connection-inner">
   <img id="qr" class="qr" alt="WhatsApp QR code">
   <div id="status" class="status">Create or select a session to begin.</div>
-  <div id="sid" class="sid">
-   <div class="muted small">YOUR SESSION ID</div>
-   <strong id="sidValue"></strong>
-  </div>
+  <div id="sid" class="sid"><div class="muted small">YOUR SESSION ID</div><strong id="sidValue"></strong></div>
   <div id="notice" class="notice"></div>
   <button id="disconnectBtn" class="secondary hidden">Disconnect session</button>
  </div>
 </section>
-
 <section class="panel chatbox">
  <div class="chats">
-  <div class="chathead">
-   <div style="width:100%">
-    <h3>Chats <span id="chatCount" class="muted">0</span></h3>
-    <button id="archiveBtn" class="secondary archive-toggle" type="button">Show deleted messages</button>
-    <input id="chatSearch" class="search" placeholder="Search chats">
-   </div>
-  </div>
-  <div id="chatList" class="chat-list">
-   <div class="empty">Connect WhatsApp to load captured chats.</div>
-  </div>
+  <div class="chathead"><div style="width:100%">
+   <h3>Chats <span id="chatCount" class="muted">0</span></h3>
+   <button id="archiveBtn" class="secondary archive-toggle" type="button">Show deleted messages</button>
+   <input id="chatSearch" class="search" placeholder="Search chats">
+  </div></div>
+  <div id="chatList" class="chat-list"><div class="empty">Connect WhatsApp to load captured chats.</div></div>
  </div>
  <div class="conversation">
-  <div class="conversation-head">
-   <div>
-    <h3 id="conversationName">Conversation</h3>
-    <div id="conversationSub" class="muted small">Select a chat to view messages</div>
-   </div>
-  </div>
-  <div id="messages" class="messages">
-   <div class="empty">Conversations will appear here after WhatsApp is connected and messages are captured.</div>
-  </div>
+  <div class="conversation-head"><div>
+   <h3 id="conversationName">Conversation</h3>
+   <div id="conversationSub" class="muted small">Select a chat to view messages</div>
+  </div></div>
+  <div id="messages" class="messages"><div class="empty">Conversations will appear here after WhatsApp is connected and messages are captured.</div></div>
  </div>
 </section>
-
 <section class="panel gallery-panel">
  <div class="section-head">
-  <div>
-   <h2>Media Gallery</h2>
-   <div class="muted small">Saved media from your selected WhatsApp session</div>
-  </div>
+  <div><h2>Media Gallery</h2><div class="muted small">Saved media from your selected WhatsApp session</div></div>
   <button class="secondary" id="galleryRefresh">Refresh</button>
  </div>
  <div class="gallery-toolbar">
@@ -213,9 +179,7 @@ button:focus-visible,input:focus-visible{outline:3px solid rgba(11,155,104,.22);
   <button class="gallery-filter" data-kind="sticker">Stickers</button>
  </div>
  <input id="gallerySearch" class="search" placeholder="Search captions or file names">
- <div id="galleryGrid" class="gallery-grid">
-  <div class="gallery-empty">Select a connected session to view saved media.</div>
- </div>
+ <div id="galleryGrid" class="gallery-grid"><div class="gallery-empty">Select a connected session to view saved media.</div></div>
  <div style="display:flex;justify-content:center;gap:10px;margin-top:16px">
   <button id="galleryPrev" class="secondary">Previous</button>
   <button id="galleryNext" class="secondary">Next</button>
@@ -223,788 +187,715 @@ button:focus-visible,input:focus-visible{outline:3px solid rgba(11,155,104,.22);
 </section>
 </main>
 </div>
-
 <div class="gallery-viewer" id="galleryViewer">
  <div class="gallery-viewer-inner">
   <button class="secondary gallery-close" id="galleryClose">Close ✕</button>
   <div id="galleryViewerContent"></div>
  </div>
 </div>
-
-<div class="foot">
- SCANTY WHATSAPP MANAGER · Messages are stored separately for each session.
+<div class="foot">SCANTY WHATSAPP MANAGER · Messages are stored separately for each session.</div>
 </div>
-</div>
-
 <script src="/socket.io/socket.io.js"></script>
+
 <script>
- const $=id=>document.getElementById(id);
+"use strict";
+
+const STORAGE_KEY="scanty_session_vault_v1";
+const $=id=>document.getElementById(id);
 
 let savedSessions=[];
-let currentInternalId=null;
-let currentChatId=null;
-let socket=null;
-let showDeleted=false;
+let activeInternalId=null;
+let activeSocket=null;
 let chats=[];
-let messages=[];
+let contacts=[];
+let archivedMessages=[];
+let showingArchive=false;
+let activeChatId=null;
+let creating=false;
 let galleryKind="";
 let galleryOffset=0;
 const galleryLimit=30;
-let galleryItems=[];
-let galleryObjectUrls=[];
 
 function escapeText(value){
- return String(value??"").replace(/[&<>"']/g,char=>({
+ return String(value??"").replace(/[&<>"']/g,c=>({
   "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[char]));
+ }[c]));
 }
-
 function fmtTime(value){
  if(!value)return "";
- const date=new Date(value);
- if(Number.isNaN(date.getTime()))return "";
- return date.toLocaleString();
+ const n=Number(value);
+ const d=new Date(n>1e12?n:n*1000);
+ return Number.isNaN(d.getTime())?"":d.toLocaleString();
 }
-
-function activeSession(){
- return savedSessions.find(s=>s.internalId===currentInternalId)||null;
+function formatDuration(n){
+ if(!Number.isFinite(n)||n<0)return "0:00";
+ return Math.floor(n/60)+":"+String(Math.floor(n%60)).padStart(2,"0");
 }
-
-function saveSessions(){
- localStorage.setItem("scanty_session_vault_v1",JSON.stringify(savedSessions));
-function loadSavedSessions(){
+function loadSessions(){
  try{
-  const data=JSON.parse(localStorage.getItem("scanty_session_vault_v1")||"[]");
+  const data=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");
   savedSessions=Array.isArray(data)?data:[];
- }catch{
-  savedSessions=[];
- }
+ }catch{savedSessions=[];}
 }
-
-function showNotice(message){
+function saveSessions(){
+ localStorage.setItem(STORAGE_KEY,JSON.stringify(savedSessions));
+}
+function activeSession(){
+ return savedSessions.find(s=>s.internalId===activeInternalId)||null;
+}
+function notice(message){
  $("notice").textContent=message;
  $("notice").style.display="block";
 }
-
 function clearNotice(){
  $("notice").textContent="";
  $("notice").style.display="none";
 }
-
-async function api(path,options={}){
- const session=activeSession();
- const headers={...(options.headers||{})};
- if(session?.accessKey)headers["x-session-key"]=session.accessKey;
- if(options.body&&!headers["Content-Type"])headers["Content-Type"]="application/json";
-
- const response=await fetch(path,{
-  ...options,
-  headers,
-  cache:"no-store"
- });
-
- const data=await response.json().catch(()=>({}));
- if(!response.ok){
-  throw new Error(data.error||data.message||"Request failed ("+response.status+")");
- }
- return data;
+function setStatus(message,badge="READY"){
+ $("status").textContent=message;
+ $("badge").textContent=badge;
 }
-
+function showQr(qr){
+ if(!qr)return;
+ $("qr").src=qr;
+ $("qr").style.display="block";
+ setStatus("QR ready. Scan with WhatsApp → Linked devices → Link a device.","WAITING FOR SCAN");
+}
+function clearQr(){
+ $("qr").removeAttribute("src");
+ $("qr").style.display="none";
+}
+function showConnected(id){
+ const s=activeSession();
+ if(!s)return;
+ if(id)s.sessionId=id;
+ s.status="connected";
+ saveSessions();
+ renderSessions();
+ clearQr();
+ if(s.sessionId){
+  $("sidValue").textContent=s.sessionId;
+  $("sid").style.display="block";
+ }
+ $("disconnectBtn").classList.remove("hidden");
+ setStatus("WhatsApp connected. Loading your chats…","CONNECTED");
+ loadChats();
+ loadGallery();
+}
 function renderSessions(){
  const list=$("sessionList");
  list.innerHTML="";
-
  if(!savedSessions.length){
-  list.innerHTML='<div class="empty">No sessions saved yet.</div>';
+  list.innerHTML='<div class="empty">No sessions yet. Create one to start.</div>';
   return;
  }
-
- savedSessions.forEach(session=>{
-  const item=document.createElement("div");
-  item.className="session-item"+(session.internalId===currentInternalId?" active":"");
-
-  const name=document.createElement("div");
-  name.className="session-title";
-  name.textContent=session.name||"WhatsApp session";
-
+ savedSessions.forEach(s=>{
+  const el=document.createElement("div");
+  el.className="session-item"+(s.internalId===activeInternalId?" active":"");
+  const title=document.createElement("div");
+  title.className="session-title";
+  title.textContent=s.sessionId||s.name||"Pending WhatsApp session";
   const meta=document.createElement("div");
   meta.className="session-meta";
-  meta.textContent=session.sessionId||"Not connected yet";
-
+  meta.textContent=s.status==="connected"?"Connected":(s.status||"Waiting");
   const state=document.createElement("div");
   state.className="session-state";
-  state.textContent=session.status||"pending";
-
-  item.append(name,meta,state);
-  item.addEventListener("click",()=>selectSession(session.internalId));
-  list.append(item);
+  state.textContent=s.status==="connected"?"● CONNECTED":"○ "+String(s.status||"NOT CONNECTED").toUpperCase();
+  el.append(title,meta,state);
+  el.addEventListener("click",()=>selectSession(s.internalId));
+  list.append(el);
  });
 }
-
-function updateConnection(status,message){
- $("status").textContent=message||status;
- $("badge").textContent=String(status||"READY").toUpperCase();
- $("disconnectBtn").classList.toggle("hidden",status!=="connected");
+function disconnectSocket(){
+ if(activeSocket){
+  activeSocket.removeAllListeners();
+  activeSocket.disconnect();
+  activeSocket=null;
+ }
 }
-
+function contactName(id){
+ const c=contacts.find(x=>x.contact_id===id);
+ return c?.name||c?.notify||c?.verified_name||id?.split("@")[0]||"Unknown";
+}
+async function api(path,options={}){
+ const s=activeSession();
+ if(!s)throw Error("Select a session first.");
+ const headers={...(options.headers||{}),"x-session-key":s.accessKey};
+ if(options.body&&!headers["Content-Type"])headers["Content-Type"]="application/json";
+ const response=await fetch(path,{...options,headers,cache:"no-store"});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw Error(data.error||data.message||"Request failed ("+response.status+")");
+ return data;
+}
 function resetConversation(){
- currentChatId=null;
- chats=[];
- messages=[];
+ activeChatId=null;
  $("chatList").innerHTML='<div class="empty">Select a connected session to load chats.</div>';
  $("messages").innerHTML='<div class="empty">Select a chat to view messages.</div>';
  $("chatCount").textContent="0";
  $("conversationName").textContent="Conversation";
  $("conversationSub").textContent="Select a chat to view messages";
 }
-
-function clearGalleryObjectUrls(){
- galleryObjectUrls.forEach(url=>URL.revokeObjectURL(url));
- galleryObjectUrls=[];
+function renderChats(){
+ const list=$("chatList");
+ if(showingArchive){renderArchiveList();return;}
+ const q=$("chatSearch").value.trim().toLowerCase();
+ list.innerHTML="";
+ const filtered=chats.filter(c=>
+  (contactName(c.chat_id)+" "+(c.last_message||"")).toLowerCase().includes(q)
+ );
+ $("chatCount").textContent=String(chats.length);
+ if(!filtered.length){
+  list.innerHTML='<div class="empty">'+(chats.length?"No matching chats.":"No captured chats yet. New messages will appear here after connection.")+'</div>';
+  return;
+ }
+ filtered.forEach(c=>{
+  const el=document.createElement("div");
+  el.className="chat-item"+(c.chat_id===activeChatId?" active":"");
+  const time=document.createElement("span");
+  time.className="chat-time";
+  time.textContent=fmtTime(c.last_message_time);
+  const name=document.createElement("div");
+  name.className="chat-name";
+  name.textContent=contactName(c.chat_id);
+  name.append(time);
+  const preview=document.createElement("div");
+  preview.className="chat-preview";
+  preview.textContent=(c.last_message_direction==="outgoing"?"You: ":"")+(c.last_message||"");
+  el.append(name,preview);
+  el.addEventListener("click",()=>openChat(c.chat_id));
+  list.append(el);
+ });
 }
-
-function disconnectSocket(){
- if(socket){
-  socket.removeAllListeners();
-  socket.disconnect();
-  socket=null;
+async function loadChats(){
+ const s=activeSession();
+ if(!s||s.status!=="connected")return;
+ try{
+  const [a,b]=await Promise.all([
+   api("/api/messages/"+encodeURIComponent(s.internalId)+"/chats"),
+   api("/api/contacts/"+encodeURIComponent(s.internalId))
+  ]);
+  chats=a.chats||[];
+  contacts=b.contacts||[];
+  renderChats();
+  if(activeChatId&&chats.some(c=>c.chat_id===activeChatId)){
+   await loadHistory(activeChatId);
+  }else if(chats.length&&!activeChatId){
+   await openChat(chats[0].chat_id);
+  }
+ }catch(e){notice("Could not load chats: "+e.message);}
+}
+async function openChat(id){
+ activeChatId=id;
+ $("conversationName").textContent=contactName(id);
+ $("conversationSub").textContent=id;
+ renderChats();
+ await loadHistory(id);
+}
+async function loadHistory(id){
+ try{
+  const s=activeSession();
+  if(!s)return;
+  const d=await api("/api/messages/"+encodeURIComponent(s.internalId)+"/history/"+encodeURIComponent(id));
+  renderMessages(d.messages||[]);
+ }catch(e){
+  $("messages").textContent="Could not load conversation: "+e.message;
  }
 }
+function mediaUrl(messageId,chatId){
+ const s=activeSession();
+ return "/api/messages/"+encodeURIComponent(s.internalId)+"/media/"+encodeURIComponent(messageId)+"?chatId="+encodeURIComponent(chatId);
+}
+function createAudioPlayer(message){
+ const wrap=document.createElement("div");
+ wrap.className="audio-player";
+ const audio=document.createElement("audio");
+ audio.preload="none";
+ let loaded=false;
+ let objectUrl=null;
 
-function connectSocket(){
- const session=activeSession();
+ const play=document.createElement("button");
+ play.type="button";
+ play.className="audio-play";
+ play.textContent="▶";
+ play.setAttribute("aria-label","Play audio");
+
+ const track=document.createElement("div");
+ track.className="audio-track";
+ const label=document.createElement("div");
+ label.className="audio-label";
+ label.textContent="Voice message";
+
+ const progress=document.createElement("input");
+ progress.type="range";
+ progress.className="audio-progress";
+ progress.min="0";
+ progress.max="1000";
+ progress.value="0";
+
+ const duration=document.createElement("div");
+ duration.className="audio-duration";
+ duration.textContent="0:00";
+ track.append(label,progress);
+ wrap.append(play,track,duration,audio);
+
+ play.addEventListener("click",async()=>{
+  if(!audio.paused){audio.pause();return;}
+  document.querySelectorAll(".audio-player audio").forEach(a=>{if(a!==audio)a.pause();});
+  try{
+   if(!loaded){
+    const s=activeSession();
+    const response=await fetch(mediaUrl(message.messageId,message.chatId),{
+     headers:{"x-session-key":s.accessKey},
+     cache:"no-store"
+    });
+    if(!response.ok)throw Error("Audio request failed ("+response.status+").");
+    const blob=await response.blob();
+    if(!blob.size)throw Error("The saved audio file is empty.");
+    objectUrl=URL.createObjectURL(blob);
+    audio.src=objectUrl;
+    audio.load();
+    loaded=true;
+   }
+   await audio.play();
+   clearNotice();
+  }catch(e){notice("Audio playback failed: "+e.message);}
+ });
+ audio.addEventListener("play",()=>play.textContent="Ⅱ");
+ audio.addEventListener("pause",()=>play.textContent="▶");
+ audio.addEventListener("loadedmetadata",()=>duration.textContent=formatDuration(audio.duration));
+ audio.addEventListener("timeupdate",()=>{
+  if(Number.isFinite(audio.duration)&&audio.duration>0){
+   progress.value=String(Math.round(audio.currentTime/audio.duration*1000));
+   duration.textContent=formatDuration(audio.currentTime)+" / "+formatDuration(audio.duration);
+  }
+ });
+ audio.addEventListener("ended",()=>{play.textContent="▶";progress.value="0";});
+ audio.addEventListener("error",()=>notice("The saved audio format could not be decoded by this browser."));
+ progress.addEventListener("input",()=>{
+  if(Number.isFinite(audio.duration)&&audio.duration>0){
+   audio.currentTime=Number(progress.value)/1000*audio.duration;
+  }
+ });
+ wrap.addEventListener("DOMNodeRemoved",()=>{
+  if(objectUrl)URL.revokeObjectURL(objectUrl);
+ });
+ return wrap;
+}
+function appendMessage(m,scroll=true){
+ if(m.chatId!==activeChatId)return;
+ const box=$("messages");
+ const empty=box.querySelector(".empty");
+ if(empty)box.innerHTML="";
+ let el=document.getElementById("msg-"+CSS.escape(String(m.messageId)));
+ if(!el){el=document.createElement("div");el.id="msg-"+m.messageId;box.append(el);}
+ el.className="bubble"+(m.direction==="outgoing"?" outgoing":"")+(m.is_deleted?" deleted":"");
+ el.innerHTML="";
+ if(m.is_deleted){
+  el.textContent="This message was deleted";
+ }else{
+  const body=document.createElement("div");
+  body.textContent=m.body||"";
+  el.append(body);
+  if(m.has_media&&m.media_mime_type?.startsWith("audio/")){
+   el.append(createAudioPlayer(m));
+  }
+ }
+ const time=document.createElement("time");
+ time.textContent=fmtTime(m.timestamp);
+ el.append(time);
+ if(scroll)box.scrollTop=box.scrollHeight;
+}
+function renderMessages(items){
+ const box=$("messages");
+ box.innerHTML="";
+ if(!items.length){
+  box.innerHTML='<div class="empty">No captured messages in this conversation yet.</div>';
+  return;
+ }
+ items.forEach(m=>appendMessage({
+  chatId:m.chat_id,
+  messageId:m.message_id,
+  body:m.body,
+  direction:m.direction,
+  timestamp:m.timestamp,
+  is_deleted:m.is_deleted,
+  has_media:m.has_media,
+  media_mime_type:m.media_mime_type
+ },false));
+ box.scrollTop=box.scrollHeight;
+}
+function markDeleted(m){
+ if(m.chatId!==activeChatId)return;
+ const el=document.getElementById("msg-"+CSS.escape(String(m.messageId)));
+ if(el){
+  el.classList.add("deleted");
+  el.textContent="This message was deleted";
+ }
+}
+async function loadArchive(){
+ const s=activeSession();
+ if(!s||s.status!=="connected")return;
+ try{
+  const d=await api("/api/archive/"+encodeURIComponent(s.internalId));
+  archivedMessages=d.messages||[];
+  if(showingArchive)renderArchiveList();
+ }catch(e){notice("Could not load deleted messages: "+e.message);}
+}
+function renderArchiveList(){
+ const list=$("chatList");
+ list.innerHTML="";
+ $("chatCount").textContent=String(archivedMessages.length);
+ if(!archivedMessages.length){
+  list.innerHTML='<div class="empty">No deleted messages have been captured for this session.</div>';
+  return;
+ }
+ archivedMessages.forEach(m=>{
+  const el=document.createElement("div");
+  el.className="chat-item";
+  const name=document.createElement("div");
+  name.className="chat-name";
+  name.textContent=contactName(m.chat_id);
+  const time=document.createElement("span");
+  time.className="chat-time";
+  time.textContent=fmtTime(m.timestamp);
+  name.append(time);
+  const preview=document.createElement("div");
+  preview.className="chat-preview";
+  preview.textContent=m.body||"Deleted message";
+  el.append(name,preview);
+  el.addEventListener("click",async()=>{
+   showingArchive=false;
+   $("archiveBtn").textContent="Show deleted messages";
+   $("chatSearch").classList.remove("hidden");
+   await openChat(m.chat_id);
+   const target=document.getElementById("msg-"+CSS.escape(String(m.message_id)));
+   if(target)target.scrollIntoView({behavior:"smooth",block:"center"});
+  });
+  list.append(el);
+ });
+}
+async function toggleArchive(){
+ showingArchive=!showingArchive;
+ $("archiveBtn").textContent=showingArchive?"Show chats":"Show deleted messages";
+ $("chatSearch").classList.toggle("hidden",showingArchive);
+ if(showingArchive){await loadArchive();renderArchiveList();}
+ else renderChats();
+}
+</script>
+
+<script>
+async function selectSession(internalId){
  disconnectSocket();
-
- if(!session)return;
-
- socket=io({
-  transports:["websocket","polling"],
+ activeInternalId=internalId;
+ activeChatId=null;
+ showingArchive=false;
+ clearNotice();
+ clearQr();
+ $("sid").style.display="none";
+ $("disconnectBtn").classList.add("hidden");
+ $("archiveBtn").textContent="Show deleted messages";
+ $("chatSearch").classList.remove("hidden");
+ const s=activeSession();
+ renderSessions();
+ if(!s)return;
+ if(s.sessionId){
+  $("sidValue").textContent=s.sessionId;
+  $("sid").style.display="block";
+ }
+ setStatus("Checking selected session…","CHECKING");
+ connectSocket(s);
+ try{
+  const d=await api("/api/sessions/pending/"+encodeURIComponent(s.internalId));
+  const state=d.status||d.session?.status||s.status;
+  if(state==="connected"){
+   showConnected(d.sessionId||d.session?.sessionId||s.sessionId);
+  }else{
+   s.status=state||"connecting";
+   saveSessions();
+   renderSessions();
+   setStatus("Session is "+(state||"waiting")+". If a QR is shown, scan it using the authorized WhatsApp account.","WAITING");
+  }
+ }catch(e){
+  if(e.message.toLowerCase().includes("not found")){
+   notice("This saved session was not found on the server. It has not been deleted from this browser.");
+  }else{
+   notice("Could not check session: "+e.message);
+  }
+  setStatus("Session status could not be checked.","CHECK FAILED");
+ }
+}
+function connectSocket(s){
+ disconnectSocket();
+ activeSocket=io({
+  auth:{
+   internalId:s.internalId,
+   accessKey:s.accessKey
+  },
   reconnection:true,
   reconnectionAttempts:Infinity,
   reconnectionDelay:1000,
   reconnectionDelayMax:10000
  });
-
- socket.on("connect",()=>{
-  socket.emit("session:subscribe",{
-   internalId:session.internalId,
-   accessKey:session.accessKey
-  });
+ activeSocket.on("connect",async()=>{
+  if(activeInternalId!==s.internalId)return;
+  try{
+   const d=await api("/api/sessions/pending/"+encodeURIComponent(s.internalId));
+   if(d.status==="connected")showConnected(d.sessionId||d.session?.sessionId);
+  }catch(e){console.warn("Session status refresh:",e.message);}
  });
-
- socket.on("message:new",event=>{
-  if(event?.internalId&&event.internalId!==session.internalId)return;
-  if(currentChatId&&event?.message?.chat_id===currentChatId){
-   loadHistory(currentChatId);
+ activeSocket.on("connect_error",e=>{
+  if(activeInternalId!==s.internalId)return;
+  console.warn("Socket connection error:",e.message);
+  setStatus("Live connection is reconnecting. Your saved session remains in this browser.","RECONNECTING");
+ });
+ activeSocket.on("whatsapp:qr",data=>{
+  if(activeInternalId!==s.internalId)return;
+  const qr=typeof data==="string"?data:(data?.qr||data?.image||data?.data);
+  if(qr){
+   const src=qr.startsWith("data:")?qr:"data:image/png;base64,"+qr;
+   showQr(src);
   }
-  if(event?.message?.media_kind)loadGallery();
-  loadChats();
  });
-
- socket.on("message:deleted",event=>{
-  if(event?.internalId&&event.internalId!==session.internalId)return;
-  if(currentChatId)loadHistory(currentChatId);
+ activeSocket.on("session:connected",data=>{
+  if(activeInternalId!==s.internalId)return;
+  showConnected(data?.sessionId||data?.session?.sessionId);
  });
-
- socket.on("session:update",event=>{
-  if(event?.internalId&&event.internalId!==session.internalId)return;
-  if(event?.status){
-   session.status=event.status;
+ activeSocket.on("whatsapp:status",data=>{
+  if(activeInternalId!==s.internalId)return;
+  const status=data?.status||data?.connection||"";
+  if(status==="open"||status==="connected"){
+   showConnected(data?.sessionId);
+  }else if(status==="close"||status==="closed"||status==="disconnected"){
+   s.status="disconnected";
    saveSessions();
    renderSessions();
-   updateConnection(event.status,"Session status: "+event.status);
-   if(event.status==="connected"){
-    loadChats();
-    loadGallery();
-   }
+   setStatus("WhatsApp disconnected. You can reconnect when ready.","DISCONNECTED");
+  }else if(status){
+   setStatus("WhatsApp status: "+status,"CONNECTING");
   }
  });
-}
-
-async function loadSessions(){
- loadSavedSessions();
- renderSessions();
-
- if(savedSessions.length){
-  await selectSession(savedSessions[0].internalId);
- }else{
-  updateConnection("READY","Create a WhatsApp session to get started.");
- }
-}
-
-async function createSession(){
- clearNotice();
-
- const name=prompt("Give this WhatsApp session a name:");
- if(name===null)return;
-
- const cleanName=name.trim()||"My WhatsApp";
-
- try{
-  $("createBtn").disabled=true;
-  $("createBtn").textContent="Creating session…";
-
-  const result=await fetch("/api/sessions",{
-   method:"POST",
-   headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({name:cleanName})
+ activeSocket.on("message:new",data=>{
+  if(activeInternalId!==s.internalId)return;
+  const m=data?.message||data;
+  if(!m)return;
+  appendMessage({
+   chatId:m.chatId||m.chat_id,
+   messageId:m.messageId||m.message_id,
+   body:m.body||m.text||"",
+   direction:m.direction,
+   timestamp:m.timestamp,
+   is_deleted:m.is_deleted,
+   has_media:m.has_media||Boolean(m.media_mime_type),
+   media_mime_type:m.media_mime_type
   });
-
-  const data=await result.json().catch(()=>({}));
-  if(!result.ok)throw new Error(data.error||data.message||"Could not create session.");
-
-  const internalId=data.internalId||data.session?.internalId||data.id;
-  const accessKey=data.accessKey||data.session?.accessKey;
-
-  if(!internalId||!accessKey){
-   throw new Error("The server did not return the session access details.");
-  }
-
-  const session={
-   internalId,
-   accessKey,
-   name:cleanName,
-   sessionId:data.sessionId||data.session?.sessionId||null,
-   status:data.status||data.session?.status||"pending"
+  loadChats();
+ });
+ activeSocket.on("message:deleted",data=>{
+  if(activeInternalId!==s.internalId)return;
+  markDeleted(data?.message||data||{});
+  if(showingArchive)loadArchive();
+ });
+ activeSocket.on("contact:updated",()=>{
+  if(activeInternalId===s.internalId)loadChats();
+ });
+}
+async function createNewSession(){
+ if(creating)return;
+ creating=true;
+ $("createBtn").disabled=true;
+ $("createBtn").textContent="Starting connection…";
+ clearNotice();
+ try{
+  const response=await fetch("/api/sessions",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"}
+  });
+  const d=await response.json().catch(()=>({}));
+  if(!response.ok)throw Error(d.error||"Could not create session.");
+  if(!d.internalId||!d.accessKey)throw Error("The server did not return the session credentials.");
+  const s={
+   internalId:d.internalId,
+   accessKey:d.accessKey,
+   sessionId:null,
+   status:d.status||"connecting",
+   createdAt:Date.now()
   };
-
-  savedSessions.push(session);
+  savedSessions.unshift(s);
   saveSessions();
   renderSessions();
-  await selectSession(internalId);
- }catch(error){
-  showNotice(error.message);
+  await selectSession(s.internalId);
+  setStatus("Session created. Waiting for WhatsApp QR code…","WAITING FOR QR");
+ }catch(e){
+  notice("Could not create session: "+e.message);
  }finally{
+  creating=false;
   $("createBtn").disabled=false;
   $("createBtn").textContent="＋ Create WhatsApp session";
  }
 }
-
-async function selectSession(internalId){
- const session=savedSessions.find(s=>s.internalId===internalId);
- if(!session)return;
-
- currentInternalId=internalId;
- currentChatId=null;
- galleryOffset=0;
- clearNotice();
- clearGalleryObjectUrls();
- resetConversation();
- renderSessions();
- disconnectSocket();
-
- $("qr").style.display="none";
- $("sid").style.display="none";
-
- updateConnection(session.status||"pending","Loading selected WhatsApp session…");
-
- try{
-  const data=await api("/api/sessions/"+encodeURIComponent(internalId));
-  const remote=data.session||data;
-
-  session.status=remote.status||session.status||"pending";
-  session.sessionId=remote.sessionId||remote.session_id||session.sessionId||null;
-  session.name=remote.name||remote.sessionName||remote.session_name||session.name;
-
-  if(session.status==="connected"){
-   updateConnection("connected","WhatsApp is connected.");
-   if(session.sessionId){
-    $("sidValue").textContent=session.sessionId;
-    $("sid").style.display="block";
-   }
-   await loadChats();
-   await loadGallery();
-  }else{
-   updateConnection(session.status,"This session is not connected yet.");
-   await requestQR();
-  }
-
-  saveSessions();
-  renderSessions();
-  connectSocket();
- }catch(error){
-  updateConnection("error","Could not load this session.");
-  showNotice(error.message);
- }
-}
-
-async function requestQR(){
- const session=activeSession();
- if(!session)return;
-
- try{
-  const data=await api("/api/whatsapp/"+encodeURIComponent(session.internalId)+"/qr",{
-   method:"POST"
-  });
-
-  if(data.qr||data.qrCode||data.code){
-   const qrValue=data.qr||data.qrCode||data.code;
-   if(String(qrValue).startsWith("data:image")){
-    $("qr").src=qrValue;
-   }else{
-    const qrImage=await fetch("/api/whatsapp/"+encodeURIComponent(session.internalId)+"/qr-image",{
-     headers:{"x-session-key":session.accessKey},
-     cache:"no-store"
-    });
-    if(qrImage.ok){
-     const blob=await qrImage.blob();
-     $("qr").src=URL.createObjectURL(blob);
-    }else{
-     $("qr").style.display="none";
-    }
-   }
-   $("qr").style.display="block";
-   updateConnection("pending","Scan the QR code using the WhatsApp account you are authorized to connect.");
-  }else if(data.status==="connected"){
-   session.status="connected";
-   saveSessions();
-   updateConnection("connected","WhatsApp is connected.");
-   await loadChats();
-   await loadGallery();
-  }else{
-   updateConnection("pending",data.message||"Waiting for a WhatsApp QR code.");
-  }
- }catch(error){
-  updateConnection("pending","Waiting for the QR code.");
-  showNotice(error.message);
- }
-}
-
 async function disconnectActive(){
- const session=activeSession();
- if(!session)return;
-
- if(!confirm("Disconnect this WhatsApp session?"))return;
-
+ const s=activeSession();
+ if(!s)return;
+ if(!confirm("Disconnect this WhatsApp session? This does not delete its saved message history."))return;
  try{
-  await api("/api/whatsapp/"+encodeURIComponent(session.internalId)+"/disconnect",{
-   method:"POST"
-  });
-  session.status="disconnected";
+  await api("/api/sessions/pending/"+encodeURIComponent(s.internalId)+"/disconnect",{method:"POST"});
+  s.status="disconnected";
   saveSessions();
-  $("qr").style.display="none";
-  $("sid").style.display="none";
-  updateConnection("disconnected","WhatsApp session disconnected.");
-  resetConversation();
-  loadGallery();
+  disconnectSocket();
   renderSessions();
- }catch(error){
-  showNotice(error.message);
- }
+  clearQr();
+  $("disconnectBtn").classList.add("hidden");
+  setStatus("Session disconnected. Its saved history remains available.","DISCONNECTED");
+ }catch(e){notice("Could not disconnect: "+e.message);}
 }
-
-async function loadChats(){
- const session=activeSession();
- if(!session||session.status!=="connected")return;
-
- try{
-  const data=await api("/api/messages/"+encodeURIComponent(session.internalId)+"/chats");
-  chats=data.chats||[];
-  renderChats();
- }catch(error){
-  $("chatList").innerHTML='<div class="empty">Could not load chats: '+escapeText(error.message)+'</div>';
- }
+function mediaItemUrl(m){
+ const s=activeSession();
+ return "/api/messages/"+encodeURIComponent(s.internalId)+"/media/"+encodeURIComponent(m.message_id)+"?chatId="+encodeURIComponent(m.chat_id);
 }
-
-function renderChats(){
- const list=$("chatList");
- list.innerHTML="";
-
- const search=$("chatSearch").value.trim().toLowerCase();
- const filtered=chats.filter(chat=>{
-  const name=String(chat.name||chat.chat_name||chat.chat_id||"").toLowerCase();
-  return name.includes(search);
- });
-
- $("chatCount").textContent=String(filtered.length);
-
- if(!filtered.length){
-  list.innerHTML='<div class="empty">No chats found.</div>';
+async function loadGallery(){
+ const s=activeSession();
+ if(!s||s.status!=="connected"){
+  $("galleryGrid").innerHTML='<div class="gallery-empty">Connect a session to view its media.</div>';
   return;
  }
-
- filtered.forEach(chat=>{
-  const id=chat.chat_id||chat.chatId;
-  const item=document.createElement("div");
-  item.className="chat-item"+(id===currentChatId?" active":"");
-
-  const title=document.createElement("div");
-  title.className="chat-name";
-  title.textContent=chat.name||chat.chat_name||id||"WhatsApp chat";
-
-  const preview=document.createElement("div");
-  preview.className="chat-preview";
-  preview.textContent=chat.last_message||chat.body||chat.lastMessage||"No message preview";
-
-  const time=document.createElement("span");
-  time.className="chat-time";
-  time.textContent=chat.timestamp?fmtTime(chat.timestamp):"";
-
-  title.append(time);
-  item.append(title,preview);
-  item.addEventListener("click",()=>selectChat(id,chat));
-  list.append(item);
- });
-}
-
-async function selectChat(chatId,chat){
- currentChatId=chatId;
- $("conversationName").textContent=chat?.name||chat?.chat_name||chatId||"Conversation";
- $("conversationSub").textContent=chatId||"";
- renderChats();
- await loadHistory(chatId);
-}
-
-async function loadHistory(chatId){
- const session=activeSession();
- if(!session||!chatId)return;
-
+ const grid=$("galleryGrid");
+ grid.innerHTML='<div class="gallery-empty">Loading media…</div>';
  try{
-  const data=await api(
-   "/api/messages/"+encodeURIComponent(session.internalId)+
-   "/history/"+encodeURIComponent(chatId)
-  );
-  messages=data.messages||[];
-  renderMessages();
- }catch(error){
-  $("messages").innerHTML='<div class="empty">Could not load messages: '+escapeText(error.message)+'</div>';
- }
-}
-
-function renderMessages(){
- const container=$("messages");
- container.innerHTML="";
-
- const visible=messages.filter(message=>showDeleted||!message.is_deleted);
-
- if(!visible.length){
-  container.innerHTML='<div class="empty">No messages available in this conversation.</div>';
-  return;
- }
-
- visible.forEach(message=>{
-  const bubble=document.createElement("div");
-  const outgoing=message.direction==="outgoing"||message.from_me===true;
-  bubble.className="bubble"+(outgoing?" outgoing":"")+(message.is_deleted?" deleted":"");
-
-  if(message.is_deleted){
-   bubble.textContent="This message was deleted";
-  }else{
-   const body=document.createElement("div");
-   body.textContent=message.body||message.text||"";
-   bubble.append(body);
-
-   if(message.media_kind==="audio"&&message.has_media){
+  const params=new URLSearchParams({limit:String(galleryLimit),offset:String(galleryOffset)});
+  if(galleryKind)params.set("kind",galleryKind);
+  const q=$("gallerySearch").value.trim();
+  if(q)params.set("q",q);
+  const d=await api("/api/messages/"+encodeURIComponent(s.internalId)+"/media-gallery?"+params.toString());
+  grid.innerHTML="";
+  const items=d.media||[];
+  if(!items.length){
+   grid.innerHTML='<div class="gallery-empty">No saved media found for this filter. New media can appear here after it is received and saved.</div>';
+   return;
+  }
+  items.forEach(m=>{
+   const card=document.createElement("div");
+   card.className="gallery-card";
+   const url=mediaItemUrl(m);
+   const mime=m.media_mime_type||"";
+   let preview;
+   if(mime.startsWith("image/")){
+    preview=document.createElement("img");
+    preview.src=url;
+    preview.loading="lazy";
+    preview.className="gallery-preview";
+    preview.alt=m.media_file_name||"WhatsApp image";
+    preview.onerror=()=>{preview.alt="Preview unavailable";};
+   }else if(mime.startsWith("video/")){
+    preview=document.createElement("video");
+    preview.src=url;
+    preview.preload="metadata";
+    preview.className="gallery-preview";
+    preview.controls=true;
+   }else{
+    preview=document.createElement("div");
+    preview.className="gallery-preview";
+    preview.style.display="grid";
+    preview.style.placeItems="center";
+    preview.style.fontSize="30px";
+    preview.textContent=mime.startsWith("audio/")?"🎵":(m.media_kind==="sticker"?"✨":"📄");
+   }
+   card.append(preview);
+   if(mime.startsWith("audio/")){
     const audio=document.createElement("audio");
     audio.controls=true;
-    audio.preload="metadata";
-    audio.src=mediaEndpoint(message);
-    audio.style.display="block";
+    audio.preload="none";
+    audio.src=url;
     audio.style.width="100%";
-    audio.style.marginTop="8px";
-    bubble.append(audio);
-   }else if(message.media_kind&&message.has_media){
-    const media=document.createElement("div");
-    media.className="small muted";
-    media.style.marginTop="7px";
-    media.textContent="Attachment: "+message.media_kind;
-    bubble.append(media);
+    card.append(audio);
    }
-  }
-
-  const time=document.createElement("time");
-  time.textContent=fmtTime(message.timestamp);
-  bubble.append(time);
-  container.append(bubble);
- });
-
- container.scrollTop=container.scrollHeight;
-}
-
-function mediaEndpoint(message){
- const session=activeSession();
- return "/api/messages/"+encodeURIComponent(session.internalId)+
-  "/media/"+encodeURIComponent(message.message_id)+
-  "?chatId="+encodeURIComponent(message.chat_id);
-}
-
-function toggleArchive(){
- showDeleted=!showDeleted;
- $("archiveBtn").textContent=showDeleted?"Hide deleted messages":"Show deleted messages";
- renderMessages();
-}
- async function galleryMediaUrl(item){
- const session=activeSession();
- if(!session)throw new Error("Select a session first.");
-
- const url="/api/messages/"+
-  encodeURIComponent(session.internalId)+
-  "/media/"+
-  encodeURIComponent(item.message_id)+
-  "?chatId="+encodeURIComponent(item.chat_id);
-
- const response=await fetch(url,{
-  headers:{"x-session-key":session.accessKey},
-  cache:"no-store"
- });
-
- if(!response.ok){
-  throw new Error("Media could not be opened. Please refresh and try again.");
- }
-
- const blob=await response.blob();
- if(!blob.size)throw new Error("The saved media file is empty.");
-
- const objectUrl=URL.createObjectURL(blob);
- galleryObjectUrls.push(objectUrl);
- return objectUrl;
-}
-
-async function loadGallery(){
- const session=activeSession();
- const grid=$("galleryGrid");
-
- if(!session||session.status!=="connected"){
-  grid.innerHTML='<div class="gallery-empty">Connect a WhatsApp session first.</div>';
-  return;
- }
-
- grid.innerHTML='<div class="gallery-empty">Loading saved media…</div>';
-
- try{
-  const params=new URLSearchParams({
-   limit:String(galleryLimit),
-   offset:String(galleryOffset)
-  });
-
-  if(galleryKind)params.set("kind",galleryKind);
-
-  const search=$("gallerySearch").value.trim();
-  if(search)params.set("q",search);
-
-  const data=await api(
-   "/api/messages/"+
-   encodeURIComponent(session.internalId)+
-   "/media-gallery?"+params.toString()
-  );
-
-  galleryItems=data.media||[];
-  renderGallery();
- }catch(error){
-  grid.innerHTML='<div class="gallery-empty">Could not load media: '+
-   escapeText(error.message)+'</div>';
- }
-}
-
-function renderGallery(){
- const grid=$("galleryGrid");
- grid.innerHTML="";
-
- if(!galleryItems.length){
-  grid.innerHTML='<div class="gallery-empty">No saved media found in this category.</div>';
-  return;
- }
-
- galleryItems.forEach(item=>{
-  const card=document.createElement("div");
-  card.className="gallery-card";
-
-  const kind=item.media_kind||"document";
-  const name=item.media_file_name||kind;
-  const mime=item.media_mime_type||"application/octet-stream";
-
-  const preview=document.createElement("div");
-  preview.className="gallery-preview";
-  preview.style.display="flex";
-  preview.style.alignItems="center";
-  preview.style.justifyContent="center";
-  preview.style.fontSize="32px";
-  preview.textContent={
-   image:"🖼️",
-   video:"🎬",
-   audio:"🎵",
-   document:"📄",
-   sticker:"✨"
-  }[kind]||"📎";
-
-  card.append(preview);
-
-  const title=document.createElement("div");
-  title.className="gallery-name";
-  title.textContent=name;
-  card.append(title);
-
-  const meta=document.createElement("div");
-  meta.className="gallery-meta";
-  meta.textContent=fmtTime(item.timestamp);
-  card.append(meta);
-
-  if(item.body){
-   const caption=document.createElement("div");
-   caption.className="gallery-meta";
-   caption.textContent=item.body;
-   card.append(caption);
-  }
-
-  if(kind==="audio"){
-   const audio=document.createElement("audio");
-   audio.controls=true;
-   audio.preload="none";
-   audio.style.width="100%";
-   audio.style.marginTop="8px";
-
-   audio.addEventListener("play",async()=>{
-    if(audio.dataset.loaded==="true")return;
-    try{
-     audio.src=await galleryMediaUrl(item);
-     audio.dataset.loaded="true";
-     await audio.play();
-    }catch(error){
-     audio.pause();
-     showNotice(error.message);
-    }
-   });
-
-   card.append(audio);
-  }else{
+   const name=document.createElement("div");
+   name.className="gallery-name";
+   name.textContent=m.media_file_name||m.body||m.media_kind||"Media";
+   const meta=document.createElement("div");
+   meta.className="gallery-meta";
+   meta.textContent=contactName(m.chat_id)+" · "+fmtTime(m.timestamp);
    const open=document.createElement("button");
    open.className="gallery-open";
-   open.textContent=kind==="document"?"Download file":"Open media";
-
-   open.addEventListener("click",async()=>{
-    open.disabled=true;
-    open.textContent="Loading…";
-
-    try{
-     const objectUrl=await galleryMediaUrl(item);
-
-     if(kind==="image"||kind==="video"||kind==="sticker"){
-      showGalleryViewer(kind,objectUrl,mime);
-     }else{
-      const link=document.createElement("a");
-      link.href=objectUrl;
-      link.download=name;
-      link.target="_blank";
-      document.body.append(link);
-      link.click();
-      link.remove();
-     }
-    }catch(error){
-     showNotice(error.message);
-    }finally{
-     open.disabled=false;
-     open.textContent=kind==="document"?"Download file":"Open media";
-    }
-   });
-
-   card.append(open);
-  }
-
-  grid.append(card);
- });
-}
-
-function showGalleryViewer(kind,url,mime){
- const content=$("galleryViewerContent");
- content.innerHTML="";
-
- let element;
-
- if(kind==="video"){
-  element=document.createElement("video");
-  element.controls=true;
-  element.autoplay=true;
-  element.playsInline=true;
- }else{
-  element=document.createElement("img");
-  element.alt="WhatsApp media";
+   open.textContent="Open media";
+   open.addEventListener("click",()=>openGalleryViewer(url,mime));
+   card.append(name,meta,open);
+   grid.append(card);
+  });
+ }catch(e){
+  grid.innerHTML='<div class="gallery-empty">Could not load gallery: '+escapeText(e.message)+'</div>';
  }
-
- element.src=url;
- element.style.display="block";
- element.style.maxWidth="85vw";
- element.style.maxHeight="70vh";
- element.style.margin="auto";
-
- content.append(element);
+}
+function openGalleryViewer(url,mime){
+ const host=$("galleryViewerContent");
+ host.innerHTML="";
+ let el;
+ if(mime.startsWith("image/")){
+  el=document.createElement("img");
+  el.src=url;
+ }else if(mime.startsWith("video/")){
+  el=document.createElement("video");
+  el.src=url;
+  el.controls=true;
+  el.autoplay=true;
+ }else if(mime.startsWith("audio/")){
+  el=document.createElement("audio");
+  el.src=url;
+  el.controls=true;
+  el.autoplay=true;
+ }else{
+  window.open(url,"_blank","noopener");
+  return;
+ }
+ host.append(el);
  $("galleryViewer").classList.add("active");
 }
-
 function closeGalleryViewer(){
- const content=$("galleryViewerContent");
- const video=content.querySelector("video");
- if(video)video.pause();
-
  $("galleryViewer").classList.remove("active");
- content.innerHTML="";
+ $("galleryViewerContent").innerHTML="";
 }
-
-function setGalleryKind(kind){
- galleryKind=kind;
- galleryOffset=0;
-
- document.querySelectorAll(".gallery-filter").forEach(button=>{
-  button.classList.toggle("active",button.dataset.kind===kind);
+function bindGallery(){
+ document.querySelectorAll(".gallery-filter").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+   document.querySelectorAll(".gallery-filter").forEach(x=>x.classList.remove("active"));
+   btn.classList.add("active");
+   galleryKind=btn.dataset.kind||"";
+   galleryOffset=0;
+   loadGallery();
+  });
  });
-
- loadGallery();
+ $("galleryRefresh").addEventListener("click",()=>loadGallery());
+ $("gallerySearch").addEventListener("keydown",e=>{
+  if(e.key==="Enter"){galleryOffset=0;loadGallery();}
+ });
+ $("galleryPrev").addEventListener("click",()=>{
+  galleryOffset=Math.max(0,galleryOffset-galleryLimit);
+  loadGallery();
+ });
+ $("galleryNext").addEventListener("click",()=>{
+  galleryOffset+=galleryLimit;
+  loadGallery();
+ });
+ $("galleryClose").addEventListener("click",closeGalleryViewer);
+ $("galleryViewer").addEventListener("click",e=>{
+  if(e.target===$("galleryViewer"))closeGalleryViewer();
+ });
 }
-
-/* Dashboard controls */
-$("archiveBtn").addEventListener("click",toggleArchive);
-
-$("createBtn").addEventListener("click",createSession);
-
-$("disconnectBtn").addEventListener("click",disconnectActive);
-
-$("chatSearch").addEventListener("input",renderChats);
-
-$("galleryRefresh").addEventListener("click",()=>{
- clearGalleryObjectUrls();
- loadGallery();
-});
-
-document.querySelectorAll(".gallery-filter").forEach(button=>{
- button.addEventListener("click",()=>{
-  clearGalleryObjectUrls();
-  setGalleryKind(button.dataset.kind||"");
- });
-});
-
-$("gallerySearch").addEventListener("input",()=>{
- galleryOffset=0;
- clearGalleryObjectUrls();
- loadGallery();
-});
-
-$("galleryPrev").addEventListener("click",()=>{
- if(galleryOffset===0)return;
- galleryOffset=Math.max(0,galleryOffset-galleryLimit);
- clearGalleryObjectUrls();
- loadGallery();
-});
-
-$("galleryNext").addEventListener("click",()=>{
- if(galleryItems.length<galleryLimit)return;
- galleryOffset+=galleryLimit;
- clearGalleryObjectUrls();
- loadGallery();
-});
-
-$("galleryClose").addEventListener("click",closeGalleryViewer);
-
-$("galleryViewer").addEventListener("click",event=>{
- if(event.target===$("galleryViewer")){
-  closeGalleryViewer();
+function initialize(){
+ loadSessions();
+ renderSessions();
+ bindGallery();
+ $("createBtn").addEventListener("click",createNewSession);
+ $("disconnectBtn").addEventListener("click",disconnectActive);
+ $("archiveBtn").addEventListener("click",toggleArchive);
+ $("chatSearch").addEventListener("input",renderChats);
+ if(savedSessions.length){
+  const last=savedSessions[0];
+  selectSession(last.internalId);
+ }else{
+  setStatus("Create a session to begin. Your WhatsApp account will not be linked until you scan its QR code.","READY");
  }
-});
-
-document.addEventListener("keydown",event=>{
- if(event.key==="Escape")closeGalleryViewer();
-});
-
-/* Start dashboard */
-loadSessions();
+}
+initialize();
 </script>
 </body>
 </html>
