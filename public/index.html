@@ -4,464 +4,780 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f7f8fc">
+  <meta name="theme-color" content="#080b12">
   <title>SCANTY WhatsApp Manager</title>
   <style>
-    *{box-sizing:border-box;margin:0;padding:0}
-    body{font-family:Inter,Arial,sans-serif;background:#f7f8fc;color:#182033}
-    button,input{font:inherit}
-    button{cursor:pointer}
-    .hidden{display:none!important}
-    .auth-wrap{min-height:100vh;display:grid;place-items:center;padding:20px}
-    .auth-card{background:white;padding:35px;border:1px solid #e8eaf0;border-radius:20px;width:100%;max-width:420px;box-shadow:0 15px 50px #1a254010}
-    .logo{font-size:23px;font-weight:850;letter-spacing:-1px}
-    .logo span{color:#16a36a}
-    .sub{color:#8490a3;font-size:13px;margin-top:8px}
-    .auth-card h2{margin-top:28px;font-size:23px}
-    .field{margin-top:18px}
-    .field label{display:block;font-size:13px;font-weight:650;margin-bottom:8px}
-    .field input{width:100%;padding:13px;border:1px solid #e0e5ed;border-radius:10px;outline:none}
-    .field input:focus{border-color:#16a36a}
-    .primary{background:#16a36a;color:white;border:0;border-radius:10px;padding:13px 18px;font-weight:700;width:100%;margin-top:22px}
-    .primary:hover{background:#118756}
-    .switch{text-align:center;font-size:13px;color:#788397;margin-top:20px}
-    .switch button{border:0;background:none;color:#119866;font-weight:700}
-    .error{font-size:13px;color:#d33;margin-top:12px}
-    .layout{display:flex;min-height:100vh}
-    aside{width:245px;background:white;border-right:1px solid #e9edf3;padding:25px 17px;flex-shrink:0}
-    .brand{padding:0 12px 30px}
-    .nav-title{font-size:10px;color:#a0a8b7;font-weight:800;letter-spacing:1.3px;padding:14px 12px}
-    .nav button{width:100%;border:0;background:transparent;text-align:left;padding:13px 12px;border-radius:10px;color:#69758a;font-weight:600;margin:2px 0}
-    .nav button.active,.nav button:hover{background:#eaf8f1;color:#119866}
-    .sidebar-bottom{margin-top:35px;border-top:1px solid #edf0f4;padding-top:18px}
-    main{flex:1;min-width:0;padding:28px 35px}
-    .topbar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:32px}
-    .topbar h1{font-size:24px}
-    .user{font-size:13px;color:#6c788b}
-    .welcome{margin-bottom:25px}
-    .welcome p{color:#8490a3;font-size:14px;margin-top:7px}
-    .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
-    .stat,.panel{background:white;border:1px solid #e9edf3;border-radius:15px;padding:22px}
-    .stat small{color:#8490a3;font-weight:600}
-    .stat h2{font-size:27px;margin-top:12px}
-    .green{color:#16a36a}
-    .panel{margin-top:22px}
-    .panel h3{font-size:16px;margin-bottom:15px}
-    .muted{color:#8490a3;font-size:13px;line-height:1.7}
-    .status-dot{display:inline-block;width:8px;height:8px;background:#e3a32d;border-radius:50%;margin-right:7px}
-    .content-section{display:none}
-    .content-section.active{display:block}
-    .toolbar{display:flex;gap:10px;margin:15px 0}
-    .toolbar input{padding:12px;border:1px solid #e0e5ed;border-radius:9px;width:100%;max-width:400px}
-    .list{margin-top:15px}
-    .list-item{padding:14px 0;border-bottom:1px solid #edf0f4;font-size:13px}
-    .qr-area{text-align:center;padding:30px}
-    .qr-placeholder{width:210px;height:210px;margin:20px auto;border:2px dashed #dce4e9;border-radius:15px;display:grid;place-items:center;color:#8490a3;font-size:13px}
-    .logout{color:#d45c5c!important}
-    .mobile-menu{display:none}
-    @media(max-width:800px){
-      aside{width:75px;padding:20px 8px}
-      .brand{padding:0 5px 25px}
-      .brand .logo{font-size:12px}
-      .nav-title{display:none}
-      .nav button{text-align:center;font-size:0;padding:15px 4px}
-      .nav button::first-letter{font-size:18px}
-      main{padding:22px 15px}
-      .stats{grid-template-columns:1fr}
-      .topbar h1{font-size:20px}
+    :root {
+      --bg: #080b12;
+      --panel: #111722;
+      --panel2: #151e2b;
+      --border: rgba(255,255,255,.09);
+      --text: #f4f7fb;
+      --muted: #8995a7;
+      --green: #20d98b;
+      --green2: #0ca66a;
+      --red: #ff6575;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(20,217,139,.12), transparent 30%),
+        radial-gradient(circle at 90% 80%, rgba(39,112,255,.12), transparent 35%),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    button { font: inherit; cursor: pointer; }
+
+    .ambient {
+      position: fixed;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      background: rgba(32,217,139,.08);
+      filter: blur(90px);
+      pointer-events: none;
+      animation: float 8s ease-in-out infinite alternate;
+    }
+
+    .ambient.one { top: 5%; right: 5%; }
+    .ambient.two {
+      bottom: 5%;
+      left: 0;
+      background: rgba(40,100,255,.10);
+      animation-delay: 2s;
+    }
+
+    @keyframes float {
+      from { transform: translate(0,0); }
+      to { transform: translate(-35px,35px); }
+    }
+
+    .shell {
+      position: relative;
+      z-index: 1;
+      width: min(1120px, 100%);
+      margin: auto;
+      padding: 25px 20px 50px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 55px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: .5px;
+    }
+
+    .brand-icon {
+      width: 43px;
+      height: 43px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      color: #06140e;
+      background: linear-gradient(135deg, #42f5a7, #0cb879);
+      font-size: 22px;
+      box-shadow: 0 0 30px rgba(32,217,139,.2);
+    }
+
+    .top-status {
+      color: var(--muted);
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 12px var(--green);
+    }
+
+    .welcome {
+      text-align: center;
+      max-width: 700px;
+      margin: 0 auto 42px;
+      animation: appear .8s ease both;
+    }
+
+    @keyframes appear {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .eyebrow {
+      display: inline-block;
+      color: var(--green);
+      border: 1px solid rgba(32,217,139,.25);
+      background: rgba(32,217,139,.07);
+      padding: 8px 13px;
+      border-radius: 30px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-size: clamp(34px, 7vw, 59px);
+      line-height: 1.08;
+      letter-spacing: -2px;
+      margin: 0 0 16px;
+    }
+
+    h1 span {
+      color: var(--green);
+      text-shadow: 0 0 30px rgba(32,217,139,.2);
+    }
+
+    .welcome p {
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 15px;
+      margin: 0 auto;
+      max-width: 540px;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .card {
+      background: linear-gradient(145deg, rgba(21,30,43,.96), rgba(13,19,29,.96));
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 23px;
+      box-shadow: 0 18px 55px rgba(0,0,0,.18);
+      backdrop-filter: blur(15px);
+    }
+
+    .card-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    h2 {
+      font-size: 17px;
+      margin: 0;
+    }
+
+    .subheading {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 6px;
+    }
+
+    .count {
+      border-radius: 30px;
+      padding: 6px 10px;
+      color: var(--green);
+      background: rgba(32,217,139,.1);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .primary {
+      width: 100%;
+      border: 0;
+      border-radius: 13px;
+      padding: 15px 18px;
+      background: linear-gradient(110deg, #28e49a, #0bb979);
+      color: #06140e;
+      font-weight: 800;
+      box-shadow: 0 8px 25px rgba(32,217,139,.13);
+      transition: .2s;
+    }
+
+    .primary:hover { transform: translateY(-2px); filter: brightness(1.08); }
+    .primary:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+    .secondary {
+      border: 1px solid var(--border);
+      background: var(--panel2);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 13px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .session-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .session-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 13px;
+      background: rgba(255,255,255,.025);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      cursor: pointer;
+      transition: .2s;
+    }
+
+    .session-item.active {
+      border-color: rgba(32,217,139,.55);
+      background: rgba(32,217,139,.07);
+    }
+
+    .session-name { font-size: 13px; font-weight: 700; }
+    .session-meta { color: var(--muted); font-size: 11px; margin-top: 5px; }
+    .session-state { font-size: 10px; color: var(--green); }
+
+    .empty {
+      text-align: center;
+      padding: 28px 10px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .connection-card { min-height: 300px; }
+
+    .connection-content {
+      text-align: center;
+      padding: 18px 5px 5px;
+    }
+
+    .qr-wrap {
+      width: 220px;
+      height: 220px;
+      margin: 18px auto;
+      padding: 12px;
+      background: white;
+      border-radius: 15px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qr-wrap img { width: 100%; height: 100%; object-fit: contain; }
+
+    .qr-placeholder {
+      width: 150px;
+      height: 150px;
+      margin: 22px auto;
+      border: 1px dashed rgba(255,255,255,.18);
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      font-size: 36px;
+    }
+
+    .connection-status {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .session-id {
+      display: none;
+      margin: 18px 0;
+      padding: 15px;
+      border: 1px solid rgba(32,217,139,.3);
+      border-radius: 13px;
+      background: rgba(32,217,139,.07);
+    }
+
+    .session-id small {
+      display: block;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-size: 10px;
+      letter-spacing: 1px;
+    }
+
+    .session-id strong {
+      color: var(--green);
+      font-size: 20px;
+      letter-spacing: 1px;
+      overflow-wrap: anywhere;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 9px;
+      margin-top: 16px;
+    }
+
+    .notice {
+      display: none;
+      margin-top: 15px;
+      padding: 12px;
+      border-radius: 10px;
+      background: rgba(255,101,117,.09);
+      border: 1px solid rgba(255,101,117,.2);
+      color: #ff9aa5;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .security-note {
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.6;
+      margin-top: 17px;
+    }
+
+    footer {
+      text-align: center;
+      color: #667184;
+      font-size: 11px;
+      margin-top: 40px;
+    }
+
+    @media(max-width: 720px) {
+      .shell { padding: 18px 14px 35px; }
+      header { margin-bottom: 43px; }
+      .main-grid { grid-template-columns: 1fr; }
+      .card { padding: 19px; }
+      .top-status { font-size: 10px; }
     }
   </style>
 </head>
 <body>
+  <div class="ambient one"></div>
+  <div class="ambient two"></div>
 
-<div id="auth" class="auth-wrap">
-  <div class="auth-card">
-    <div class="logo">SCANTY<span>.</span></div>
-    <p class="sub">WhatsApp Manager</p>
-
-    <form id="authForm">
-      <h2 id="authTitle">Welcome back</h2>
-      <p class="sub" id="authSubtitle">Sign in to manage your WhatsApp messages.</p>
-
-      <div class="field hidden" id="nameField">
-        <label>Full name</label>
-        <input id="name" type="text" autocomplete="name">
+  <div class="shell">
+    <header>
+      <div class="brand">
+        <div class="brand-icon">S</div>
+        <div>SCANTY <span style="color:var(--green)">MANAGER</span></div>
       </div>
+      <div class="top-status"><span class="dot"></span> WhatsApp Manager</div>
+    </header>
 
-      <div class="field">
-        <label>Email address</label>
-        <input id="email" type="email" required autocomplete="email">
-      </div>
-
-      <div class="field">
-        <label>Password</label>
-        <input id="password" type="password" required minlength="12" autocomplete="current-password">
-      </div>
-
-      <button class="primary" id="authButton">Sign in</button>
-      <p class="error" id="authError"></p>
-    </form>
-
-    <div class="switch">
-      <span id="switchText">Don't have an account?</span>
-      <button id="switchMode" type="button">Create account</button>
-    </div>
-  </div>
-</div>
-
-<div id="app" class="layout hidden">
-  <aside>
-    <div class="brand"><div class="logo">SCANTY<span>.</span></div></div>
-    <div class="nav-title">WORKSPACE</div>
-    <nav class="nav">
-      <button class="active" data-page="dashboard">▦ Dashboard</button>
-      <button data-page="connect">◉ Connect WhatsApp</button>
-      <button data-page="messages">▤ Messages</button>
-      <button data-page="contacts">♙ Contacts</button>
-      <button data-page="archive">▧ Deleted messages</button>
-    </nav>
-    <div class="sidebar-bottom nav">
-      <button class="logout" id="logout">↪ Sign out</button>
-    </div>
-  </aside>
-
-  <main>
-    <div class="topbar">
-      <h1 id="pageTitle">Dashboard</h1>
-      <div class="user" id="userEmail"></div>
-    </div>
-
-    <section id="dashboard" class="content-section active">
-      <div class="welcome">
-        <h2>Welcome to your workspace</h2>
-        <p>Manage your connected WhatsApp account and private conversations.</p>
-      </div>
-
-      <div class="stats">
-        <div class="stat"><small>Connection status</small><h2 id="connectionStat">Offline</h2></div>
-        <div class="stat"><small>Saved messages</small><h2 id="messageStat">0</h2></div>
-        <div class="stat"><small>Deleted messages</small><h2 id="deletedStat">0</h2></div>
-      </div>
-
-      <div class="panel">
-        <h3>WhatsApp account</h3>
-        <p class="muted"><span class="status-dot"></span><span id="connectionText">No active connection detected.</span></p>
-        <button class="primary" style="max-width:200px" onclick="showPage('connect')">Connect WhatsApp</button>
-      </div>
-
-      <div class="panel">
-        <h3>Recent activity</h3>
-        <div class="muted" id="recentActivity">Your captured messages will appear here.</div>
-      </div>
+    <section class="welcome">
+      <div class="eyebrow">YOUR PRIVATE WHATSAPP SPACE</div>
+      <h1>Manage your chats.<br><span>Your way.</span></h1>
+      <p>
+        Connect your own WhatsApp account, manage multiple sessions
+        and keep your conversations organized in one dashboard.
+      </p>
     </section>
 
-    <section id="connect" class="content-section">
-      <div class="panel qr-area">
-        <h3>Connect your WhatsApp</h3>
-        <p class="muted">Scan the QR code using the WhatsApp account you own or are authorized to connect.</p>
-        <div class="qr-placeholder" id="qrBox">QR code will appear here</div>
-        <p class="muted" id="qrStatus">Not connected</p>
-        <button class="primary" style="max-width:220px" id="connectButton">Generate QR code</button>
-        <button class="primary" style="max-width:220px;background:#d9534f" id="disconnectButton">Disconnect</button>
-      </div>
-    </section>
-
-    <section id="messages" class="content-section">
-      <div class="panel">
-        <h3>Private messages</h3>
-        <div class="toolbar">
-          <input id="messageSearch" placeholder="Search messages...">
+    <main class="main-grid">
+      <section class="card">
+        <div class="card-heading">
+          <div>
+            <h2>Your sessions</h2>
+            <div class="subheading">Your connected WhatsApp accounts</div>
+          </div>
+          <span class="count" id="sessionCount">0 SESSIONS</span>
         </div>
-        <div class="list" id="messageList">Messages will appear here after connecting WhatsApp.</div>
-      </div>
-    </section>
 
-    <section id="contacts" class="content-section">
-      <div class="panel">
-        <h3>Contacts</h3>
-        <div class="toolbar"><input id="contactSearch" placeholder="Search contacts..."></div>
-        <div class="list" id="contactList">Your saved contacts will appear here.</div>
-      </div>
-    </section>
+        <button class="primary" id="createButton">＋ Create WhatsApp session</button>
 
-    <section id="archive" class="content-section">
-      <div class="panel">
-        <h3>Deleted message archive</h3>
-        <p class="muted">Only messages captured before WhatsApp reports their deletion can be archived.</p>
-        <div class="list" id="archiveList">No deleted messages found.</div>
-      </div>
-    </section>
-  </main>
-</div>
+        <div style="height:18px"></div>
+        <div class="session-list" id="sessionList">
+          <div class="empty">
+            No sessions yet.<br>
+            Create a session to connect your WhatsApp account.
+          </div>
+        </div>
 
-<script src="/socket.io/socket.io.js"></script>
-<script>
-const API = "/api";
-let token = localStorage.getItem("scanty_token");
-let registerMode = false;
-let socket = null;
+        <div class="security-note">
+          Your sessions are stored in this browser. Keep this device private.
+          Your private access key is required to access each session.
+        </div>
+      </section>
 
-const $ = id => document.getElementById(id);
+      <section class="card connection-card">
+        <div class="card-heading">
+          <div>
+            <h2>Connection center</h2>
+            <div class="subheading">Scan the QR code with your WhatsApp</div>
+          </div>
+          <span class="count" id="connectionBadge">READY</span>
+        </div>
 
-function setAuthMode(register) {
-  registerMode = register;
-  $("authTitle").textContent = register ? "Create account" : "Welcome back";
-  $("authSubtitle").textContent = register ? "Register to create your private workspace." : "Sign in to manage your WhatsApp messages.";
-  $("authButton").textContent = register ? "Create account" : "Sign in";
-  $("nameField").classList.toggle("hidden", !register);
-  $("switchText").textContent = register ? "Already have an account?" : "Don't have an account?";
-  $("switchMode").textContent = register ? "Sign in" : "Create account";
-  $("password").setAttribute("autocomplete", register ? "new-password" : "current-password");
-}
+        <div class="connection-content">
+          <div class="qr-placeholder" id="qrPlaceholder">▦</div>
 
-$("switchMode").onclick = () => setAuthMode(!registerMode);
+          <div class="qr-wrap" id="qrWrap">
+            <img id="qrImage" alt="WhatsApp connection QR code">
+          </div>
 
-async function request(path, options = {}) {
-  const response = await fetch(API + path, {
-    ...options,
-    headers: {
-      "Content-Type": "application/json",
-      ...(token ? {Authorization: "Bearer " + token} : {}),
-      ...(options.headers || {})
+          <div class="connection-status" id="connectionStatus">
+            Create a session to generate your connection QR code.
+          </div>
+
+          <div class="session-id" id="sessionIdBox">
+            <small>YOUR SESSION ID</small>
+            <strong id="sessionIdValue"></strong>
+            <div class="actions">
+              <button class="secondary" id="copyIdButton">Copy Session ID</button>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="secondary" id="reconnectButton" style="display:none">Reconnect</button>
+            <button class="secondary" id="disconnectButton" style="display:none">Disconnect</button>
+          </div>
+
+          <div class="notice" id="notice"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer>SCANTY WHATSAPP MANAGER · Connect only accounts you own or are authorized to manage.</footer>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const STORAGE_KEY = "scanty_session_vault_v1";
+
+    let savedSessions = [];
+    let activeInternalId = null;
+    let activeSocket = null;
+    let creating = false;
+
+    const $ = id => document.getElementById(id);
+
+    function loadSessions() {
+      try {
+        const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        savedSessions = Array.isArray(data) ? data : [];
+      } catch {
+        savedSessions = [];
+      }
     }
-  });
 
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.error || data.message || "Request failed");
-  return data;
-}
-
-$("authForm").onsubmit = async event => {
-  event.preventDefault();
-  $("authError").textContent = "";
-  try {
-    const path = registerMode ? "/auth/register" : "/auth/login";
-    const body = {
-      email: $("email").value.trim(),
-      password: $("password").value
-    };
-    if (registerMode) body.name = $("name").value.trim();
-
-    const result = await request(path, {
-      method: "POST",
-      body: JSON.stringify(body)
-    });
-
-    token = result.token;
-    if (!token) throw new Error("Authentication response did not contain a token.");
-
-    localStorage.setItem("scanty_token", token);
-    openDashboard();
-  } catch (error) {
-    $("authError").textContent = error.message;
-  }
-};
-
-function openDashboard() {
-  $("auth").classList.add("hidden");
-  $("app").classList.remove("hidden");
-  loadDashboard();
-  connectSocket();
-}
-
-function showPage(page) {
-  document.querySelectorAll(".content-section").forEach(section => section.classList.remove("active"));
-  $(page).classList.add("active");
-  document.querySelectorAll(".nav button[data-page]").forEach(button => {
-    button.classList.toggle("active", button.dataset.page === page);
-  });
-  $("pageTitle").textContent = {
-    dashboard:"Dashboard",
-    connect:"Connect WhatsApp",
-    messages:"Messages",
-    contacts:"Contacts",
-    archive:"Deleted messages"
-  }[page] || "Dashboard";
-
-  if (page === "messages") loadMessages();
-  if (page === "contacts") loadContacts();
-  if (page === "archive") loadArchive();
-  if (page === "connect") loadStatus();
-}
-
-document.querySelectorAll(".nav button[data-page]").forEach(button => {
-  button.onclick = () => showPage(button.dataset.page);
-});
-
-async function loadDashboard() {
-  try {
-    const [status, messages, archive] = await Promise.all([
-      request("/whatsapp/status"),
-      request("/messages/chats"),
-      request("/archive/count")
-    ]);
-    updateStatus(status);
-    $("messageStat").textContent = messages.chats?.length ?? messages.length ?? 0;
-    $("deletedStat").textContent = archive.count ?? 0;
-    $("userEmail").textContent = $("email").value || "Your account";
-  } catch (error) {
-    console.error(error);
-  }
-}
-
-function updateStatus(data) {
-  const connected = data.connected === true || data.status === "connected";
-  $("connectionStat").textContent = connected ? "Connected" : "Offline";
-  $("connectionText").textContent = connected ? "WhatsApp is connected." : "No active connection detected.";
-  $("qrStatus").textContent = connected ? "WhatsApp connected" : "Not connected";
-}
-
-async function loadStatus() {
-  try { updateStatus(await request("/whatsapp/status")); }
-  catch (error) { $("qrStatus").textContent = error.message; }
-}
-
-function connectSocket() {
-  if (socket) socket.disconnect();
-  socket = io({auth:{token}});
-  socket.on("connect_error", error => console.error("Socket:", error.message));
-  socket.on("whatsapp:qr", data => {
-    $("qrBox").innerHTML = "";
-    const image = document.createElement("img");
-    image.src = data.qr;
-    image.alt = "WhatsApp connection QR code";
-    image.style.width = "190px";
-    image.style.height = "190px";
-    $("qrBox").appendChild(image);
-    $("qrStatus").textContent = "Scan this QR code with WhatsApp.";
-  });
-  socket.on("whatsapp:status", data => {
-    updateStatus(data);
-    if (data.connected) $("qrBox").textContent = "WhatsApp connected";
-  });
-  socket.on("message:new", () => loadMessages());
-  socket.on("message:deleted", () => loadArchive());
-  socket.on("contact:updated", () => loadContacts());
-}
-
-$("connectButton").onclick = async () => {
-  $("qrStatus").textContent = "Requesting QR code...";
-  try {
-    await request("/whatsapp/connect", {method:"POST"});
-    $("qrStatus").textContent = "Waiting for QR code...";
-  } catch (error) {
-    $("qrStatus").textContent = error.message;
-  }
-};
-
-$("disconnectButton").onclick = async () => {
-  try {
-    await request("/whatsapp/disconnect", {method:"POST"});
-    $("qrBox").textContent = "Disconnected";
-    loadStatus();
-  } catch (error) {
-    $("qrStatus").textContent = error.message;
-  }
-};
-
-async function loadMessages(search = "") {
-  try {
-    const result = await request("/messages/chats");
-    const chats = result.chats || result;
-    $("messageList").innerHTML = "";
-    if (!Array.isArray(chats) || !chats.length) {
-      $("messageList").textContent = "No messages found.";
-      return;
+    function saveSessions() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(savedSessions));
     }
-    chats.forEach(chat => {
-      const item = document.createElement("div");
-      item.className = "list-item";
-      item.textContent = chat.name || chat.chat_id || chat.chatId || "Private chat";
-      $("messageList").appendChild(item);
-    });
-  } catch (error) {
-    $("messageList").textContent = error.message;
-  }
-}
 
-async function loadContacts(search = "") {
-  try {
-    const result = await request("/contacts/");
-    const contacts = result.contacts || result;
-    $("contactList").innerHTML = "";
-    if (!Array.isArray(contacts) || !contacts.length) {
-      $("contactList").textContent = "No contacts found.";
-      return;
+    function activeSession() {
+      return savedSessions.find(s => s.internalId === activeInternalId);
     }
-    contacts.forEach(contact => {
-      const item = document.createElement("div");
-      item.className = "list-item";
-      item.textContent = contact.name || contact.contact_id || "Contact";
-      $("contactList").appendChild(item);
-    });
-  } catch (error) {
-    $("contactList").textContent = error.message;
-  }
-}
 
-async function loadArchive() {
-  try {
-    const result = await request("/archive/");
-    const messages = result.messages || result;
-    $("archiveList").innerHTML = "";
-    if (!Array.isArray(messages) || !messages.length) {
-      $("archiveList").textContent = "No deleted messages found.";
-      return;
+    function showNotice(message) {
+      $("notice").textContent = message;
+      $("notice").style.display = "block";
     }
-    messages.forEach(message => {
-      const item = document.createElement("div");
-      item.className = "list-item";
-      item.textContent = message.text || "[Deleted message]";
-      $("archiveList").appendChild(item);
-    });
-  } catch (error) {
-    $("archiveList").textContent = error.message;
-  }
-}
 
-$("messageSearch").oninput = event => {
-  const query = event.target.value.trim();
-  if (query.length >= 2) {
-    request("/messages/search?q=" + encodeURIComponent(query))
-      .then(result => {
-        const messages = result.messages || [];
-        $("messageList").innerHTML = "";
-        messages.forEach(message => {
-          const item = document.createElement("div");
-          item.className = "list-item";
-          item.textContent = message.text || "[Media message]";
-          $("messageList").appendChild(item);
+    function hideNotice() {
+      $("notice").style.display = "none";
+    }
+
+    function setStatus(message, badge = "READY") {
+      $("connectionStatus").textContent = message;
+      $("connectionBadge").textContent = badge;
+    }
+
+    function clearQr() {
+      $("qrWrap").style.display = "none";
+      $("qrPlaceholder").style.display = "grid";
+      $("qrImage").removeAttribute("src");
+    }
+
+    function displayQr(qr) {
+      if (!qr) return;
+      $("qrImage").src = qr;
+      $("qrWrap").style.display = "flex";
+      $("qrPlaceholder").style.display = "none";
+      setStatus("Scan this QR code using WhatsApp → Linked devices → Link a device.", "WAITING FOR SCAN");
+    }
+
+    function showConnected(sessionId) {
+      const session = activeSession();
+      if (!session) return;
+
+      session.sessionId = sessionId;
+      session.status = "connected";
+      saveSessions();
+      renderSessions();
+
+      clearQr();
+      $("sessionIdValue").textContent = sessionId;
+      $("sessionIdBox").style.display = "block";
+      $("disconnectButton").style.display = "inline-block";
+      $("reconnectButton").style.display = "none";
+      setStatus("WhatsApp connected successfully.", "CONNECTED");
+    }
+
+    function renderSessions() {
+      $("sessionCount").textContent =
+        savedSessions.length + (savedSessions.length === 1 ? " SESSION" : " SESSIONS");
+
+      const list = $("sessionList");
+      list.innerHTML = "";
+
+      if (!savedSessions.length) {
+        list.innerHTML = '<div class="empty">No sessions yet.<br>Create a session to connect your WhatsApp account.</div>';
+        return;
+      }
+
+      savedSessions.forEach(session => {
+        const item = document.createElement("div");
+        item.className = "session-item" +
+          (session.internalId === activeInternalId ? " active" : "");
+
+        const left = document.createElement("div");
+        const name = document.createElement("div");
+        name.className = "session-name";
+        name.textContent = session.sessionId || "New WhatsApp session";
+
+        const meta = document.createElement("div");
+        meta.className = "session-meta";
+        meta.textContent = session.status === "connected" ? "Connected" : "Not connected";
+
+        left.append(name, meta);
+
+        const state = document.createElement("div");
+        state.className = "session-state";
+        state.textContent = session.status === "connected" ? "● ONLINE" : "○ PENDING";
+
+        item.append(left, state);
+        item.addEventListener("click", () => selectSession(session.internalId));
+        list.appendChild(item);
+      });
+    }
+
+    function disconnectSocket() {
+      if (activeSocket) {
+        activeSocket.disconnect();
+        activeSocket = null;
+      }
+    }
+
+    async function selectSession(internalId) {
+      disconnectSocket();
+      hideNotice();
+
+      activeInternalId = internalId;
+      const session = activeSession();
+
+      $("sessionIdBox").style.display = "none";
+      $("disconnectButton").style.display = "none";
+      $("reconnectButton").style.display = "none";
+      clearQr();
+      renderSessions();
+
+      if (!session) return;
+
+      if (session.sessionId) {
+        $("sessionIdValue").textContent = session.sessionId;
+        $("sessionIdBox").style.display = "block";
+      }
+
+      setStatus("Checking session connection...", "CONNECTING");
+
+      activeSocket = io({
+        auth: {
+          internalId: session.internalId,
+          accessKey: session.accessKey
+        }
+      });
+
+      activeSocket.on("connect", async () => {
+        try {
+          const response = await fetch(
+            "/api/sessions/pending/" + encodeURIComponent(session.internalId),
+            { headers: { "x-session-key": session.accessKey } }
+          );
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.error || data.message || "Unable to check session.");
+          }
+
+          if (data.sessionId) {
+            showConnected(data.sessionId);
+          } else {
+            setStatus("Waiting for WhatsApp QR code...", "CONNECTING");
+            if (data.status) session.status = data.status;
+            saveSessions();
+            renderSessions();
+          }
+        } catch (error) {
+          showNotice(error.message);
+          setStatus("Could not verify this session.", "ERROR");
+        }
+      });
+
+      activeSocket.on("connect_error", error => {
+        showNotice("Session connection failed: " + error.message);
+        setStatus("Unable to connect to this session.", "ERROR");
+      });
+
+      activeSocket.on("whatsapp:qr", data => {
+        if (activeInternalId === internalId && data && data.qr) {
+          displayQr(data.qr);
+        }
+      });
+
+      activeSocket.on("session:connected", data => {
+        if (activeInternalId === internalId && data && data.sessionId) {
+          showConnected(data.sessionId);
+        }
+      });
+
+      activeSocket.on("whatsapp:status", data => {
+        if (activeInternalId !== internalId || !data) return;
+
+        if (data.status) {
+          setStatus("WhatsApp status: " + data.status, data.status.toUpperCase());
+        }
+      });
+
+      activeSocket.on("disconnect", () => {
+        if (activeInternalId === internalId) {
+          setStatus("Dashboard connection closed. Select this session to reconnect.", "OFFLINE");
+        }
+      });
+    }
+
+    async function createSession() {
+      if (creating) return;
+
+      creating = true;
+      $("createButton").disabled = true;
+      $("createButton").textContent = "Creating session...";
+      hideNotice();
+
+      disconnectSocket();
+      activeInternalId = null;
+
+      $("sessionIdBox").style.display = "none";
+      $("disconnectButton").style.display = "none";
+      $("reconnectButton").style.display = "none";
+      clearQr();
+      setStatus("Creating your private WhatsApp session...", "CREATING");
+
+      try {
+        const response = await fetch("/api/sessions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({})
         });
-      }).catch(error => $("messageList").textContent = error.message);
-  } else if (!query) loadMessages();
-};
 
-$("contactSearch").oninput = event => {
-  const query = event.target.value.trim();
-  if (query.length >= 2) {
-    request("/contacts/search?q=" + encodeURIComponent(query))
-      .then(result => {
-        const contacts = result.contacts || [];
-        $("contactList").innerHTML = "";
-        contacts.forEach(contact => {
-          const item = document.createElement("div");
-          item.className = "list-item";
-          item.textContent = contact.name || contact.contact_id || "Contact";
-          $("contactList").appendChild(item);
-        });
-      }).catch(error => $("contactList").textContent = error.message);
-  } else if (!query) loadContacts();
-};
+        const data = await response.json();
 
-$("logout").onclick = () => {
-  if (socket) socket.disconnect();
-  localStorage.removeItem("scanty_token");
-  token = null;
-  $("app").classList.add("hidden");
-  $("auth").classList.remove("hidden");
-};
+        if (!response.ok) {
+          throw new Error(data.error || data.message || "Could not create session.");
+        }
 
-if (token) openDashboard();
-</script>
+        if (!data.internalId || !data.accessKey) {
+          throw new Error("The server did not return the session credentials.");
+        }
+
+        const session = {
+          internalId: data.internalId,
+          accessKey: data.accessKey,
+          sessionId: null,
+          status: data.status || "connecting",
+          createdAt: new Date().toISOString()
+        };
+
+        savedSessions.push(session);
+        saveSessions();
+
+        await selectSession(session.internalId);
+      } catch (error) {
+        showNotice(error.message);
+        setStatus("Session creation failed.", "ERROR");
+      } finally {
+        creating = false;
+        $("createButton").disabled = false;
+        $("createButton").textContent = "＋ Create WhatsApp session";
+      }
+    }
+
+    async function disconnectActiveSession() {
+      const session = activeSession();
+      if (!session) return;
+
+      if (!confirm("Disconnect this WhatsApp session?")) return;
+
+      try {
+        const response = await fetch(
+          "/api/sessions/pending/" + encodeURIComponent(session.internalId) + "/disconnect",
+          {
+            method: "POST",
+            headers: { "x-session-key": session.accessKey }
+          }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || data.message || "Disconnect failed.");
+        }
+
+        session.status = "disconnected";
+        saveSessions();
+        disconnectSocket();
+        renderSessions();
+        clearQr();
+        $("sessionIdBox").style.display = "none";
+        $("disconnectButton").style.display = "none";
+        $("reconnectButton").style.display = "inline-block";
+        setStatus("Session disconnected.", "DISCONNECTED");
+      } catch (error) {
+        showNotice(error.message);
+      }
+    }
+
+    $("createButton").addEventListener("click", createSession);
+    $("disconnectButton").addEventListener("click", disconnectActiveSession);
+
+    $("reconnectButton").addEventListener("click", () => {
+      if (activeInternalId) selectSession(activeInternalId);
+    });
+
+    $("copyIdButton").addEventListener("click", async () => {
+      const session = activeSession();
+      if (!session || !session.sessionId) return;
+
+      try {
+        await navigator.clipboard.writeText(session.sessionId);
+        $("copyIdButton").textContent = "Copied!";
+        setTimeout(() => $("copyIdButton").textContent = "Copy Session ID", 1500);
+      } catch {
+        showNotice("Could not copy automatically. Select and copy the Session ID.");
+      }
+    });
+
+    loadSessions();
+    renderSessions();
+
+    if (savedSessions.length) {
+      selectSession(savedSessions[0].internalId);
+    }
+  </script>
 </body>
 </html>
