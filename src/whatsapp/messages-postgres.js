@@ -1,6 +1,35 @@
 
 import crypto from "node:crypto";
+import { downloadMediaMessage } from "@whiskeysockets/baileys";
+import pino from "pino";
 import { query } from "../db-postgres.js";
+
+const logger = pino({ level: "silent" });
+
+function unwrapMessage(message) {
+  let content = message?.message;
+
+  while (content) {
+    if (content.ephemeralMessage?.message) {
+      content = content.ephemeralMessage.message;
+      continue;
+    }
+
+    if (content.viewOnceMessage?.message) {
+      content = content.viewOnceMessage.message;
+      continue;
+    }
+
+    if (content.viewOnceMessageV2?.message) {
+      content = content.viewOnceMessageV2.message;
+      continue;
+    }
+
+    break;
+  }
+
+  return content || {};
+}
 
 function getMessageText(message) {
   if (!message) return "";
@@ -38,14 +67,22 @@ function isPrivateChat(chatId) {
   );
 }
 
-export async function saveWhatsAppMessage(sessionInternalId, message, io) {
+export async function saveWhatsAppMessage(
+  sessionInternalId,
+  message,
+  io
+) {
   const key = message?.key;
   const chatId = key?.remoteJid;
   const messageId = key?.id;
 
-  if (!sessionInternalId || !messageId || !isPrivateChat(chatId)) return;
+  if (!sessionInternalId || !messageId || !isPrivateChat(chatId)) {
+    return;
+  }
 
-  const body = getMessageText(message.message);
+  const content = unwrapMessage(message);
+  const body = getMessageText(content);
+
   if (!body) return;
 
   const sender = key.fromMe
@@ -58,12 +95,46 @@ export async function saveWhatsAppMessage(sessionInternalId, message, io) {
     message.messageTimestamp || Math.floor(Date.now() / 1000)
   );
 
+  let mediaData = null;
+  let mediaMimeType = null;
+
+  // Download and preserve actual incoming WhatsApp audio.
+  if (content.audioMessage) {
+    try {
+      const audioBuffer = await downloadMediaMessage(
+        message,
+        "buffer",
+        {},
+        { logger }
+      );
+
+      if (audioBuffer && audioBuffer.length > 0) {
+        mediaData = Buffer.from(audioBuffer);
+        mediaMimeType =
+          content.audioMessage.mimetype || "audio/ogg";
+      }
+    } catch (error) {
+      console.error(
+        `[Audio] Could not download audio for ${messageId}:`,
+        error.message
+      );
+    }
+  }
+
   const result = await query(
     `INSERT INTO messages (
-      id, session_id, chat_id, message_id,
-      sender, body, direction, timestamp
+      id,
+      session_id,
+      chat_id,
+      message_id,
+      sender,
+      body,
+      direction,
+      timestamp,
+      media_mime_type,
+      media_data
     )
-    VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
     ON CONFLICT (session_id, chat_id, message_id) DO NOTHING
     RETURNING id`,
     [
@@ -74,7 +145,9 @@ export async function saveWhatsAppMessage(sessionInternalId, message, io) {
       sender,
       body,
       direction,
-      timestamp
+      timestamp,
+      mediaMimeType,
+      mediaData
     ]
   );
 
@@ -86,7 +159,9 @@ export async function saveWhatsAppMessage(sessionInternalId, message, io) {
       body,
       direction,
       timestamp,
-      is_deleted: false
+      is_deleted: false,
+      has_media: Boolean(mediaData),
+      media_mime_type: mediaMimeType
     });
   }
 }
@@ -97,7 +172,9 @@ export async function markMessageDeleted(
   messageId,
   io
 ) {
-  if (!sessionInternalId || !messageId || !isPrivateChat(chatId)) return;
+  if (!sessionInternalId || !messageId || !isPrivateChat(chatId)) {
+    return;
+  }
 
   const result = await query(
     `UPDATE messages
