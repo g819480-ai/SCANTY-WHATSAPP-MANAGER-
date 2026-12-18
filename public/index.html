@@ -1,0 +1,467 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f7f8fc">
+  <title>SCANTY WhatsApp Manager</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:Inter,Arial,sans-serif;background:#f7f8fc;color:#182033}
+    button,input{font:inherit}
+    button{cursor:pointer}
+    .hidden{display:none!important}
+    .auth-wrap{min-height:100vh;display:grid;place-items:center;padding:20px}
+    .auth-card{background:white;padding:35px;border:1px solid #e8eaf0;border-radius:20px;width:100%;max-width:420px;box-shadow:0 15px 50px #1a254010}
+    .logo{font-size:23px;font-weight:850;letter-spacing:-1px}
+    .logo span{color:#16a36a}
+    .sub{color:#8490a3;font-size:13px;margin-top:8px}
+    .auth-card h2{margin-top:28px;font-size:23px}
+    .field{margin-top:18px}
+    .field label{display:block;font-size:13px;font-weight:650;margin-bottom:8px}
+    .field input{width:100%;padding:13px;border:1px solid #e0e5ed;border-radius:10px;outline:none}
+    .field input:focus{border-color:#16a36a}
+    .primary{background:#16a36a;color:white;border:0;border-radius:10px;padding:13px 18px;font-weight:700;width:100%;margin-top:22px}
+    .primary:hover{background:#118756}
+    .switch{text-align:center;font-size:13px;color:#788397;margin-top:20px}
+    .switch button{border:0;background:none;color:#119866;font-weight:700}
+    .error{font-size:13px;color:#d33;margin-top:12px}
+    .layout{display:flex;min-height:100vh}
+    aside{width:245px;background:white;border-right:1px solid #e9edf3;padding:25px 17px;flex-shrink:0}
+    .brand{padding:0 12px 30px}
+    .nav-title{font-size:10px;color:#a0a8b7;font-weight:800;letter-spacing:1.3px;padding:14px 12px}
+    .nav button{width:100%;border:0;background:transparent;text-align:left;padding:13px 12px;border-radius:10px;color:#69758a;font-weight:600;margin:2px 0}
+    .nav button.active,.nav button:hover{background:#eaf8f1;color:#119866}
+    .sidebar-bottom{margin-top:35px;border-top:1px solid #edf0f4;padding-top:18px}
+    main{flex:1;min-width:0;padding:28px 35px}
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:32px}
+    .topbar h1{font-size:24px}
+    .user{font-size:13px;color:#6c788b}
+    .welcome{margin-bottom:25px}
+    .welcome p{color:#8490a3;font-size:14px;margin-top:7px}
+    .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+    .stat,.panel{background:white;border:1px solid #e9edf3;border-radius:15px;padding:22px}
+    .stat small{color:#8490a3;font-weight:600}
+    .stat h2{font-size:27px;margin-top:12px}
+    .green{color:#16a36a}
+    .panel{margin-top:22px}
+    .panel h3{font-size:16px;margin-bottom:15px}
+    .muted{color:#8490a3;font-size:13px;line-height:1.7}
+    .status-dot{display:inline-block;width:8px;height:8px;background:#e3a32d;border-radius:50%;margin-right:7px}
+    .content-section{display:none}
+    .content-section.active{display:block}
+    .toolbar{display:flex;gap:10px;margin:15px 0}
+    .toolbar input{padding:12px;border:1px solid #e0e5ed;border-radius:9px;width:100%;max-width:400px}
+    .list{margin-top:15px}
+    .list-item{padding:14px 0;border-bottom:1px solid #edf0f4;font-size:13px}
+    .qr-area{text-align:center;padding:30px}
+    .qr-placeholder{width:210px;height:210px;margin:20px auto;border:2px dashed #dce4e9;border-radius:15px;display:grid;place-items:center;color:#8490a3;font-size:13px}
+    .logout{color:#d45c5c!important}
+    .mobile-menu{display:none}
+    @media(max-width:800px){
+      aside{width:75px;padding:20px 8px}
+      .brand{padding:0 5px 25px}
+      .brand .logo{font-size:12px}
+      .nav-title{display:none}
+      .nav button{text-align:center;font-size:0;padding:15px 4px}
+      .nav button::first-letter{font-size:18px}
+      main{padding:22px 15px}
+      .stats{grid-template-columns:1fr}
+      .topbar h1{font-size:20px}
+    }
+  </style>
+</head>
+<body>
+
+<div id="auth" class="auth-wrap">
+  <div class="auth-card">
+    <div class="logo">SCANTY<span>.</span></div>
+    <p class="sub">WhatsApp Manager</p>
+
+    <form id="authForm">
+      <h2 id="authTitle">Welcome back</h2>
+      <p class="sub" id="authSubtitle">Sign in to manage your WhatsApp messages.</p>
+
+      <div class="field hidden" id="nameField">
+        <label>Full name</label>
+        <input id="name" type="text" autocomplete="name">
+      </div>
+
+      <div class="field">
+        <label>Email address</label>
+        <input id="email" type="email" required autocomplete="email">
+      </div>
+
+      <div class="field">
+        <label>Password</label>
+        <input id="password" type="password" required minlength="12" autocomplete="current-password">
+      </div>
+
+      <button class="primary" id="authButton">Sign in</button>
+      <p class="error" id="authError"></p>
+    </form>
+
+    <div class="switch">
+      <span id="switchText">Don't have an account?</span>
+      <button id="switchMode" type="button">Create account</button>
+    </div>
+  </div>
+</div>
+
+<div id="app" class="layout hidden">
+  <aside>
+    <div class="brand"><div class="logo">SCANTY<span>.</span></div></div>
+    <div class="nav-title">WORKSPACE</div>
+    <nav class="nav">
+      <button class="active" data-page="dashboard">▦ Dashboard</button>
+      <button data-page="connect">◉ Connect WhatsApp</button>
+      <button data-page="messages">▤ Messages</button>
+      <button data-page="contacts">♙ Contacts</button>
+      <button data-page="archive">▧ Deleted messages</button>
+    </nav>
+    <div class="sidebar-bottom nav">
+      <button class="logout" id="logout">↪ Sign out</button>
+    </div>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <h1 id="pageTitle">Dashboard</h1>
+      <div class="user" id="userEmail"></div>
+    </div>
+
+    <section id="dashboard" class="content-section active">
+      <div class="welcome">
+        <h2>Welcome to your workspace</h2>
+        <p>Manage your connected WhatsApp account and private conversations.</p>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><small>Connection status</small><h2 id="connectionStat">Offline</h2></div>
+        <div class="stat"><small>Saved messages</small><h2 id="messageStat">0</h2></div>
+        <div class="stat"><small>Deleted messages</small><h2 id="deletedStat">0</h2></div>
+      </div>
+
+      <div class="panel">
+        <h3>WhatsApp account</h3>
+        <p class="muted"><span class="status-dot"></span><span id="connectionText">No active connection detected.</span></p>
+        <button class="primary" style="max-width:200px" onclick="showPage('connect')">Connect WhatsApp</button>
+      </div>
+
+      <div class="panel">
+        <h3>Recent activity</h3>
+        <div class="muted" id="recentActivity">Your captured messages will appear here.</div>
+      </div>
+    </section>
+
+    <section id="connect" class="content-section">
+      <div class="panel qr-area">
+        <h3>Connect your WhatsApp</h3>
+        <p class="muted">Scan the QR code using the WhatsApp account you own or are authorized to connect.</p>
+        <div class="qr-placeholder" id="qrBox">QR code will appear here</div>
+        <p class="muted" id="qrStatus">Not connected</p>
+        <button class="primary" style="max-width:220px" id="connectButton">Generate QR code</button>
+        <button class="primary" style="max-width:220px;background:#d9534f" id="disconnectButton">Disconnect</button>
+      </div>
+    </section>
+
+    <section id="messages" class="content-section">
+      <div class="panel">
+        <h3>Private messages</h3>
+        <div class="toolbar">
+          <input id="messageSearch" placeholder="Search messages...">
+        </div>
+        <div class="list" id="messageList">Messages will appear here after connecting WhatsApp.</div>
+      </div>
+    </section>
+
+    <section id="contacts" class="content-section">
+      <div class="panel">
+        <h3>Contacts</h3>
+        <div class="toolbar"><input id="contactSearch" placeholder="Search contacts..."></div>
+        <div class="list" id="contactList">Your saved contacts will appear here.</div>
+      </div>
+    </section>
+
+    <section id="archive" class="content-section">
+      <div class="panel">
+        <h3>Deleted message archive</h3>
+        <p class="muted">Only messages captured before WhatsApp reports their deletion can be archived.</p>
+        <div class="list" id="archiveList">No deleted messages found.</div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const API = "/api";
+let token = localStorage.getItem("scanty_token");
+let registerMode = false;
+let socket = null;
+
+const $ = id => document.getElementById(id);
+
+function setAuthMode(register) {
+  registerMode = register;
+  $("authTitle").textContent = register ? "Create account" : "Welcome back";
+  $("authSubtitle").textContent = register ? "Register to create your private workspace." : "Sign in to manage your WhatsApp messages.";
+  $("authButton").textContent = register ? "Create account" : "Sign in";
+  $("nameField").classList.toggle("hidden", !register);
+  $("switchText").textContent = register ? "Already have an account?" : "Don't have an account?";
+  $("switchMode").textContent = register ? "Sign in" : "Create account";
+  $("password").setAttribute("autocomplete", register ? "new-password" : "current-password");
+}
+
+$("switchMode").onclick = () => setAuthMode(!registerMode);
+
+async function request(path, options = {}) {
+  const response = await fetch(API + path, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? {Authorization: "Bearer " + token} : {}),
+      ...(options.headers || {})
+    }
+  });
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || data.message || "Request failed");
+  return data;
+}
+
+$("authForm").onsubmit = async event => {
+  event.preventDefault();
+  $("authError").textContent = "";
+  try {
+    const path = registerMode ? "/auth/register" : "/auth/login";
+    const body = {
+      email: $("email").value.trim(),
+      password: $("password").value
+    };
+    if (registerMode) body.name = $("name").value.trim();
+
+    const result = await request(path, {
+      method: "POST",
+      body: JSON.stringify(body)
+    });
+
+    token = result.token;
+    if (!token) throw new Error("Authentication response did not contain a token.");
+
+    localStorage.setItem("scanty_token", token);
+    openDashboard();
+  } catch (error) {
+    $("authError").textContent = error.message;
+  }
+};
+
+function openDashboard() {
+  $("auth").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  loadDashboard();
+  connectSocket();
+}
+
+function showPage(page) {
+  document.querySelectorAll(".content-section").forEach(section => section.classList.remove("active"));
+  $(page).classList.add("active");
+  document.querySelectorAll(".nav button[data-page]").forEach(button => {
+    button.classList.toggle("active", button.dataset.page === page);
+  });
+  $("pageTitle").textContent = {
+    dashboard:"Dashboard",
+    connect:"Connect WhatsApp",
+    messages:"Messages",
+    contacts:"Contacts",
+    archive:"Deleted messages"
+  }[page] || "Dashboard";
+
+  if (page === "messages") loadMessages();
+  if (page === "contacts") loadContacts();
+  if (page === "archive") loadArchive();
+  if (page === "connect") loadStatus();
+}
+
+document.querySelectorAll(".nav button[data-page]").forEach(button => {
+  button.onclick = () => showPage(button.dataset.page);
+});
+
+async function loadDashboard() {
+  try {
+    const [status, messages, archive] = await Promise.all([
+      request("/whatsapp/status"),
+      request("/messages/chats"),
+      request("/archive/count")
+    ]);
+    updateStatus(status);
+    $("messageStat").textContent = messages.chats?.length ?? messages.length ?? 0;
+    $("deletedStat").textContent = archive.count ?? 0;
+    $("userEmail").textContent = $("email").value || "Your account";
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+function updateStatus(data) {
+  const connected = data.connected === true || data.status === "connected";
+  $("connectionStat").textContent = connected ? "Connected" : "Offline";
+  $("connectionText").textContent = connected ? "WhatsApp is connected." : "No active connection detected.";
+  $("qrStatus").textContent = connected ? "WhatsApp connected" : "Not connected";
+}
+
+async function loadStatus() {
+  try { updateStatus(await request("/whatsapp/status")); }
+  catch (error) { $("qrStatus").textContent = error.message; }
+}
+
+function connectSocket() {
+  if (socket) socket.disconnect();
+  socket = io({auth:{token}});
+  socket.on("connect_error", error => console.error("Socket:", error.message));
+  socket.on("whatsapp:qr", data => {
+    $("qrBox").innerHTML = "";
+    const image = document.createElement("img");
+    image.src = data.qr;
+    image.alt = "WhatsApp connection QR code";
+    image.style.width = "190px";
+    image.style.height = "190px";
+    $("qrBox").appendChild(image);
+    $("qrStatus").textContent = "Scan this QR code with WhatsApp.";
+  });
+  socket.on("whatsapp:status", data => {
+    updateStatus(data);
+    if (data.connected) $("qrBox").textContent = "WhatsApp connected";
+  });
+  socket.on("message:new", () => loadMessages());
+  socket.on("message:deleted", () => loadArchive());
+  socket.on("contact:updated", () => loadContacts());
+}
+
+$("connectButton").onclick = async () => {
+  $("qrStatus").textContent = "Requesting QR code...";
+  try {
+    await request("/whatsapp/connect", {method:"POST"});
+    $("qrStatus").textContent = "Waiting for QR code...";
+  } catch (error) {
+    $("qrStatus").textContent = error.message;
+  }
+};
+
+$("disconnectButton").onclick = async () => {
+  try {
+    await request("/whatsapp/disconnect", {method:"POST"});
+    $("qrBox").textContent = "Disconnected";
+    loadStatus();
+  } catch (error) {
+    $("qrStatus").textContent = error.message;
+  }
+};
+
+async function loadMessages(search = "") {
+  try {
+    const result = await request("/messages/chats");
+    const chats = result.chats || result;
+    $("messageList").innerHTML = "";
+    if (!Array.isArray(chats) || !chats.length) {
+      $("messageList").textContent = "No messages found.";
+      return;
+    }
+    chats.forEach(chat => {
+      const item = document.createElement("div");
+      item.className = "list-item";
+      item.textContent = chat.name || chat.chat_id || chat.chatId || "Private chat";
+      $("messageList").appendChild(item);
+    });
+  } catch (error) {
+    $("messageList").textContent = error.message;
+  }
+}
+
+async function loadContacts(search = "") {
+  try {
+    const result = await request("/contacts/");
+    const contacts = result.contacts || result;
+    $("contactList").innerHTML = "";
+    if (!Array.isArray(contacts) || !contacts.length) {
+      $("contactList").textContent = "No contacts found.";
+      return;
+    }
+    contacts.forEach(contact => {
+      const item = document.createElement("div");
+      item.className = "list-item";
+      item.textContent = contact.name || contact.contact_id || "Contact";
+      $("contactList").appendChild(item);
+    });
+  } catch (error) {
+    $("contactList").textContent = error.message;
+  }
+}
+
+async function loadArchive() {
+  try {
+    const result = await request("/archive/");
+    const messages = result.messages || result;
+    $("archiveList").innerHTML = "";
+    if (!Array.isArray(messages) || !messages.length) {
+      $("archiveList").textContent = "No deleted messages found.";
+      return;
+    }
+    messages.forEach(message => {
+      const item = document.createElement("div");
+      item.className = "list-item";
+      item.textContent = message.text || "[Deleted message]";
+      $("archiveList").appendChild(item);
+    });
+  } catch (error) {
+    $("archiveList").textContent = error.message;
+  }
+}
+
+$("messageSearch").oninput = event => {
+  const query = event.target.value.trim();
+  if (query.length >= 2) {
+    request("/messages/search?q=" + encodeURIComponent(query))
+      .then(result => {
+        const messages = result.messages || [];
+        $("messageList").innerHTML = "";
+        messages.forEach(message => {
+          const item = document.createElement("div");
+          item.className = "list-item";
+          item.textContent = message.text || "[Media message]";
+          $("messageList").appendChild(item);
+        });
+      }).catch(error => $("messageList").textContent = error.message);
+  } else if (!query) loadMessages();
+};
+
+$("contactSearch").oninput = event => {
+  const query = event.target.value.trim();
+  if (query.length >= 2) {
+    request("/contacts/search?q=" + encodeURIComponent(query))
+      .then(result => {
+        const contacts = result.contacts || [];
+        $("contactList").innerHTML = "";
+        contacts.forEach(contact => {
+          const item = document.createElement("div");
+          item.className = "list-item";
+          item.textContent = contact.name || contact.contact_id || "Contact";
+          $("contactList").appendChild(item);
+        });
+      }).catch(error => $("contactList").textContent = error.message);
+  } else if (!query) loadContacts();
+};
+
+$("logout").onclick = () => {
+  if (socket) socket.disconnect();
+  localStorage.removeItem("scanty_token");
+  token = null;
+  $("app").classList.add("hidden");
+  $("auth").classList.remove("hidden");
+};
+
+if (token) openDashboard();
+</script>
+</body>
+</html>
