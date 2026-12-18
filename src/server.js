@@ -38,6 +38,8 @@ const __dirname = path.dirname(__filename);
 const publicPath = path.resolve(__dirname, "../public");
 
 const app = express();
+// Trust Render's reverse proxy for correct client IP detection.
+app.set("trust proxy", 1);
 const server = createServer(app);
 
 const allowedOrigin = process.env.APP_ORIGIN || true;
