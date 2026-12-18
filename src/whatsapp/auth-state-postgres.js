@@ -1,34 +1,51 @@
 
 import crypto from "node:crypto";
+
 import {
   BufferJSON,
   initAuthCreds,
   proto
 } from "@whiskeysockets/baileys";
+
 import { query } from "../db-postgres.js";
 
 const ALGORITHM = "aes-256-gcm";
 
-function getEncryptionKey() {
+export function validateAuthEncryptionKey() {
   const value = process.env.WA_AUTH_ENCRYPTION_KEY;
 
   if (!value) {
-    throw new Error("WA_AUTH_ENCRYPTION_KEY is missing.");
+    throw new Error(
+      "WA_AUTH_ENCRYPTION_KEY is missing. Add it to Render environment variables."
+    );
   }
 
   const key = Buffer.from(value, "base64");
 
-  if (key.length !== 32) {
+  if (
+    key.length !== 32 ||
+    key.toString("base64") !== value.trim()
+  ) {
     throw new Error(
-      "WA_AUTH_ENCRYPTION_KEY must be a base64-encoded 32-byte key."
+      "WA_AUTH_ENCRYPTION_KEY must be a valid Base64-encoded 32-byte key."
     );
   }
 
-  return key;
+  return true;
+}
+
+function getEncryptionKey() {
+  validateAuthEncryptionKey();
+
+  return Buffer.from(
+    process.env.WA_AUTH_ENCRYPTION_KEY.trim(),
+    "base64"
+  );
 }
 
 function encrypt(value) {
   const iv = crypto.randomBytes(12);
+
   const cipher = crypto.createCipheriv(
     ALGORITHM,
     getEncryptionKey(),
@@ -55,22 +72,36 @@ function encrypt(value) {
 }
 
 function decrypt(payload) {
-  const [ivPart, tagPart, dataPart] = payload.split(".");
-
-  if (!ivPart || !tagPart || !dataPart) {
+  if (typeof payload !== "string") {
     throw new Error("Invalid encrypted WhatsApp auth record.");
+  }
+
+  const parts = payload.split(".");
+
+  if (parts.length !== 3 || parts.some(part => !part)) {
+    throw new Error("Invalid encrypted WhatsApp auth record.");
+  }
+
+  const [ivPart, tagPart, dataPart] = parts;
+
+  const iv = Buffer.from(ivPart, "base64");
+  const tag = Buffer.from(tagPart, "base64");
+  const encrypted = Buffer.from(dataPart, "base64");
+
+  if (iv.length !== 12 || tag.length !== 16) {
+    throw new Error("Invalid WhatsApp auth encryption format.");
   }
 
   const decipher = crypto.createDecipheriv(
     ALGORITHM,
     getEncryptionKey(),
-    Buffer.from(ivPart, "base64")
+    iv
   );
 
-  decipher.setAuthTag(Buffer.from(tagPart, "base64"));
+  decipher.setAuthTag(tag);
 
   const plaintext = Buffer.concat([
-    decipher.update(Buffer.from(dataPart, "base64")),
+    decipher.update(encrypted),
     decipher.final()
   ]);
 
@@ -100,6 +131,7 @@ export async function usePostgresAuthState(sessionInternalId) {
 
   const state = {
     creds,
+
     keys: {
       async get(type, ids) {
         if (!ids.length) return {};
@@ -119,7 +151,8 @@ export async function usePostgresAuthState(sessionInternalId) {
           let value = decrypt(row.encrypted_value);
 
           if (type === "app-state-sync-key") {
-            value = proto.Message.AppStateSyncKeyData.fromObject(value);
+            value =
+              proto.Message.AppStateSyncKeyData.fromObject(value);
           }
 
           values[row.key_id] = value;
@@ -139,6 +172,7 @@ export async function usePostgresAuthState(sessionInternalId) {
                    AND key_id = $3`,
                 [sessionInternalId, type, id]
               );
+
               continue;
             }
 
