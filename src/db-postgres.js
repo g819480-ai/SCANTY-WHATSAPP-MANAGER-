@@ -80,6 +80,8 @@ export async function initializeDatabase() {
           is_deleted BOOLEAN NOT NULL DEFAULT FALSE,
           media_mime_type TEXT,
           media_data BYTEA,
+          media_kind TEXT,
+          media_file_name TEXT,
           UNIQUE(session_id, chat_id, message_id)
         );
 
@@ -89,11 +91,21 @@ export async function initializeDatabase() {
         ALTER TABLE messages
         ADD COLUMN IF NOT EXISTS media_data BYTEA;
 
+        ALTER TABLE messages
+        ADD COLUMN IF NOT EXISTS media_kind TEXT;
+
+        ALTER TABLE messages
+        ADD COLUMN IF NOT EXISTS media_file_name TEXT;
+
         CREATE INDEX IF NOT EXISTS idx_messages_session_chat
         ON messages(session_id, chat_id, timestamp);
 
         CREATE INDEX IF NOT EXISTS idx_messages_session_time
         ON messages(session_id, timestamp);
+
+        CREATE INDEX IF NOT EXISTS idx_messages_media
+        ON messages(session_id, media_kind, timestamp)
+        WHERE media_data IS NOT NULL;
 
         CREATE TABLE IF NOT EXISTS contacts (
           id TEXT PRIMARY KEY,
@@ -131,8 +143,6 @@ export async function initializeDatabase() {
   });
 }
 
-// The pool manages connections.
-// A failed request can be retried safely by a later operation.
 export async function query(text, params = []) {
   return pool.query(text, params);
 }
