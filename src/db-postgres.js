@@ -78,8 +78,16 @@ export async function initializeDatabase() {
           direction TEXT NOT NULL,
           timestamp BIGINT NOT NULL,
           is_deleted BOOLEAN NOT NULL DEFAULT FALSE,
+          media_mime_type TEXT,
+          media_data BYTEA,
           UNIQUE(session_id, chat_id, message_id)
         );
+
+        ALTER TABLE messages
+        ADD COLUMN IF NOT EXISTS media_mime_type TEXT;
+
+        ALTER TABLE messages
+        ADD COLUMN IF NOT EXISTS media_data BYTEA;
 
         CREATE INDEX IF NOT EXISTS idx_messages_session_chat
         ON messages(session_id, chat_id, timestamp);
@@ -123,8 +131,8 @@ export async function initializeDatabase() {
   });
 }
 
-// Do not blindly retry writes. The pool manages connections;
-// a failed request can be retried safely by a later operation.
+// The pool manages connections.
+// A failed request can be retried safely by a later operation.
 export async function query(text, params = []) {
   return pool.query(text, params);
 }
