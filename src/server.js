@@ -9,6 +9,7 @@ import { Server } from "socket.io";
 
 import authRoutes from "./routes/auth.js";
 import whatsappRoutes from "./routes/whatsapp.js";
+import messagesRoutes from "./routes/messages.js";
 import "./db.js";
 
 if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
@@ -18,7 +19,8 @@ if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
 const app = express();
 const server = createServer(app);
 
-const allowedOrigin = process.env.APP_ORIGIN || "http://localhost:3000";
+const allowedOrigin =
+  process.env.APP_ORIGIN || "http://localhost:3000";
 
 const io = new Server(server, {
   cors: {
@@ -43,6 +45,7 @@ app.get("/api/health", (req, res) => {
 
 app.use("/api/auth", authRoutes);
 app.use("/api/whatsapp", whatsappRoutes);
+app.use("/api/messages", messagesRoutes);
 
 io.use((socket, next) => {
   try {
@@ -52,7 +55,10 @@ io.use((socket, next) => {
       return next(new Error("Authentication required"));
     }
 
-    const payload = jwt.verify(token, process.env.JWT_SECRET);
+    const payload = jwt.verify(
+      token,
+      process.env.JWT_SECRET
+    );
 
     socket.userId = payload.sub;
     next();
@@ -61,7 +67,7 @@ io.use((socket, next) => {
   }
 });
 
-io.on("connection", (socket) => {
+io.on("connection", socket => {
   socket.join(`user:${socket.userId}`);
   console.log("Authenticated dashboard connected");
 });
@@ -69,5 +75,7 @@ io.on("connection", (socket) => {
 const PORT = Number(process.env.PORT) || 3000;
 
 server.listen(PORT, "0.0.0.0", () => {
-  console.log(`SCANTY WHATSAPP MANAGER running on port ${PORT}`);
+  console.log(
+    `SCANTY WHATSAPP MANAGER running on port ${PORT}`
+  );
 });
