@@ -10,7 +10,11 @@ import pino from "pino";
 import path from "node:path";
 import fs from "node:fs/promises";
 import db from "../db.js";
-import { saveWhatsAppMessage } from "./messages.js";
+
+import {
+  saveWhatsAppMessage,
+  markMessageDeleted
+} from "./messages.js";
 
 const logger = pino({ level: "silent" });
 const sessions = new Map();
@@ -92,15 +96,44 @@ export async function connectWhatsApp(userId, io) {
       try {
         saveWhatsAppMessage(userId, message, io);
       } catch (error) {
+        console.error("Message save failed:", error.message);
+      }
+    }
+  });
+
+  // Detect message revocations.
+  sock.ev.on("messages.update", updates => {
+    for (const update of updates || []) {
+      const message = update.update?.message;
+
+      const isRevoked =
+        message?.protocolMessage?.type === 0 ||
+        message?.protocolMessage?.type ===
+          "REVOKE";
+
+      if (!isRevoked) continue;
+
+      const key = message.protocolMessage.key;
+
+      if (!key?.remoteJid || !key?.id) continue;
+
+      try {
+        markMessageDeleted(
+          userId,
+          key.remoteJid,
+          key.id,
+          io
+        );
+      } catch (error) {
         console.error(
-          "Message save failed:",
+          "Deletion archive error:",
           error.message
         );
       }
     }
   });
 
-  sock.ev.on("connection.update", async (update) => {
+  sock.ev.on("connection.update", async update => {
     const {
       connection,
       lastDisconnect,
@@ -117,10 +150,7 @@ export async function connectWhatsApp(userId, io) {
           qr: qrDataUrl
         });
       } catch (error) {
-        console.error(
-          "QR generation failed:",
-          error.message
-        );
+        console.error("QR generation failed:", error.message);
       }
     }
 
@@ -171,18 +201,13 @@ export async function connectWhatsApp(userId, io) {
 
       session.reconnectTimer = setTimeout(() => {
         connectWhatsApp(userId, io).catch(error => {
-          console.error(
-            "Reconnect failed:",
-            error.message
-          );
+          console.error("Reconnect failed:", error.message);
         });
       }, 3000);
     }
   });
 
-  return {
-    status: "connecting"
-  };
+  return { status: "connecting" };
 }
 
 export async function disconnectWhatsApp(userId) {
@@ -203,10 +228,7 @@ export async function disconnectWhatsApp(userId) {
       try {
         session.socket.end(undefined);
       } catch (error) {
-        console.error(
-          "Socket shutdown error:",
-          error.message
-        );
+        console.error("Socket shutdown error:", error.message);
       }
     }
   }
@@ -219,9 +241,7 @@ export async function disconnectWhatsApp(userId) {
     WHERE user_id = ?
   `).run(userId);
 
-  return {
-    status: "disconnected"
-  };
+  return { status: "disconnected" };
 }
 
 export async function logoutWhatsApp(userId) {
@@ -242,25 +262,17 @@ export async function logoutWhatsApp(userId) {
       try {
         await session.socket.logout();
       } catch (error) {
-        console.error(
-          "WhatsApp logout error:",
-          error.message
-        );
+        console.error("WhatsApp logout error:", error.message);
       }
     }
   }
 
   sessions.delete(userId);
 
-  const authDirectory = path.join(
-    sessionRoot,
-    userId
+  await fs.rm(
+    path.join(sessionRoot, userId),
+    { recursive: true, force: true }
   );
-
-  await fs.rm(authDirectory, {
-    recursive: true,
-    force: true
-  });
 
   db.prepare(`
     UPDATE whatsapp_sessions
@@ -268,7 +280,5 @@ export async function logoutWhatsApp(userId) {
     WHERE user_id = ?
   `).run(userId);
 
-  return {
-    status: "logged_out"
-  };
+  return { status: "logged_out" };
 }
