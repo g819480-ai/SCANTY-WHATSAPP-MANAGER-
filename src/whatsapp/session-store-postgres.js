@@ -211,3 +211,16 @@ export async function listSessions() {
 
   return result.rows;
 }
+
+export async function listReconnectableSessions() {
+  const result = await query(
+    `SELECT id, session_id, phone_number, status
+     FROM session_registry
+     WHERE status = 'connected'
+       AND session_id IS NOT NULL
+     ORDER BY created_at ASC`
+  );
+
+  return result.rows;
+}
+
