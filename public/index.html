@@ -4,80 +4,220 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b1118">
+<meta name="theme-color" content="#f5f8f6">
 <title>SCANTY WhatsApp Manager</title>
 <style>
-:root{--bg:#0b1118;--panel:#111b25;--panel2:#162330;--line:#263746;--text:#edf5f4;--muted:#8da0ad;--green:#25d995;--green2:#0ca875}
+:root{
+ --bg:#f4f7f5;
+ --panel:#fff;
+ --soft:#f5faf7;
+ --line:#e2ebe5;
+ --text:#1b3026;
+ --muted:#75867d;
+ --green:#0b9b68;
+ --green-dark:#087b54;
+ --green-light:#e8f7ef;
+ --red:#b94b42;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{
+ margin:0;
+ background:radial-gradient(circle at 10% 0%,#e2f5e9,transparent 30%),var(--bg);
+ color:var(--text);
+ font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
 button,input{font:inherit}
 button{cursor:pointer}
-.app{max-width:1440px;margin:auto;padding:20px}
-.top{display:flex;justify-content:space-between;margin-bottom:18px}
-.brand{font-weight:850;font-size:18px}
+.app{max-width:1500px;margin:auto;padding:24px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.brand{font-size:21px;font-weight:900;letter-spacing:.04em}
 .brand span{color:var(--green)}
-.topright,.muted{color:var(--muted)}
-.topright,.small{font-size:12px}
-.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:16px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
-.side{padding:16px}
-.side h3,.section-head h2{margin:0;font-size:15px}
-.primary,.secondary{border:0;border-radius:10px;padding:12px 14px;font-weight:750}
-.primary{background:linear-gradient(110deg,var(--green),var(--green2));color:#062016;width:100%;margin:15px 0}
-.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--text)}
-.session-list{display:grid;gap:8px}
-.session-item{padding:12px;border:1px solid var(--line);border-radius:11px;cursor:pointer}
-.session-item.active{border-color:var(--green);background:#123027}
-.session-title{font-size:12px;font-weight:750;overflow-wrap:anywhere}
-.session-meta,.session-state{font-size:11px;margin-top:5px}
+.topright{font-size:12px;color:var(--muted);font-weight:600}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:18px}
+.panel{
+ background:var(--panel);
+ border:1px solid var(--line);
+ border-radius:18px;
+ overflow:hidden;
+ box-shadow:0 10px 30px rgba(30,70,48,.055);
+}
+.side{padding:20px}
+.side h3,.section-head h2{margin:0;font-size:16px}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.primary,.secondary{
+ border:0;border-radius:12px;padding:12px 15px;font-weight:750;
+ transition:.18s ease;
+}
+.primary{
+ background:linear-gradient(115deg,#18b77e,#07865b);
+ color:white;width:100%;margin:16px 0;
+ box-shadow:0 7px 16px rgba(8,145,96,.17);
+}
+.primary:hover{filter:brightness(1.04);transform:translateY(-1px)}
+.primary:disabled{opacity:.6;cursor:wait}
+.secondary{
+ background:#f5faf7;
+ border:1px solid #dce9e2;
+ color:#28513f;
+}
+.secondary:hover{background:#eaf5ef}
+.session-list{display:grid;gap:10px}
+.session-item{
+ padding:14px;
+ border:1px solid var(--line);
+ border-radius:13px;
+ background:#fbfdfc;
+ cursor:pointer;
+ transition:.18s ease;
+}
+.session-item:hover{border-color:#9bd8bb;transform:translateY(-1px)}
+.session-item.active{
+ border-color:#61c69a;
+ background:#effaf4;
+ box-shadow:inset 3px 0 var(--green);
+}
+.session-title{font-size:13px;font-weight:800;overflow-wrap:anywhere}
+.session-meta,.session-state{font-size:11px;margin-top:6px}
 .session-meta{color:var(--muted)}
-.session-state{color:var(--green)}
-.side-note{font-size:11px;line-height:1.6;color:var(--muted);margin-top:18px}
-.main{display:grid;gap:16px;min-width:0}
-.connection{padding:16px}
+.session-state{color:var(--green-dark);font-weight:800}
+.side-note{font-size:11px;line-height:1.7;color:var(--muted);margin-top:20px}
+.main{display:grid;gap:18px;min-width:0}
+.connection{padding:20px}
 .section-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.pill{font-size:10px;font-weight:800;color:var(--green);background:#123327;border-radius:30px;padding:7px 10px}
-.connection-inner{text-align:center;padding:16px 8px 4px}
-.status{font-size:13px;color:var(--muted);line-height:1.5}
-.qr{display:none;width:190px;height:190px;object-fit:contain;background:white;padding:8px;border-radius:12px;margin:12px auto}
-.sid{display:none;margin:12px auto;padding:10px;border:1px solid #24684f;border-radius:10px;max-width:320px}
-.sid strong{display:block;color:var(--green);font-size:17px;overflow-wrap:anywhere}
-.chatbox{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:480px}
-.chats{border-right:1px solid var(--line);min-width:0}
-.chathead,.conversation-head{padding:15px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
-.chathead h3,.conversation-head h3{font-size:14px;margin:0}
-.archive-toggle{width:100%;margin-top:9px;padding:9px 10px;font-size:11px;border-radius:9px}
-.search{width:100%;margin-top:10px;background:#0b141c;border:1px solid var(--line);border-radius:9px;padding:10px;color:var(--text)}
-.chat-list{max-height:570px;overflow:auto}
-.chat-item{padding:13px 14px;border-bottom:1px solid rgba(255,255,255,.045);cursor:pointer}
-.chat-item.active{background:#142b27}
-.chat-name{font-size:12px;font-weight:750}
-.chat-preview{font-size:11px;color:var(--muted);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{
+ font-size:10px;font-weight:850;
+ color:var(--green-dark);
+ background:var(--green-light);
+ border:1px solid #c9ebd8;
+ border-radius:30px;padding:8px 12px;
+}
+.connection-inner{text-align:center;padding:24px 8px 8px}
+.status{font-size:13px;color:#60766b;line-height:1.6}
+.qr{
+ display:none;width:190px;height:190px;object-fit:contain;
+ background:white;padding:8px;border-radius:13px;
+ border:1px solid var(--line);
+ box-shadow:0 8px 22px rgba(0,0,0,.08);
+ margin:14px auto;
+}
+.sid{
+ display:none;margin:14px auto;padding:12px;
+ border:1px solid #b9e4ca;border-radius:12px;
+ background:#f0faf4;max-width:320px;
+}
+.sid strong{
+ display:block;color:var(--green-dark);
+ font-size:18px;overflow-wrap:anywhere;margin-top:5px;
+}
+.chatbox{
+ display:grid;
+ grid-template-columns:300px minmax(0,1fr);
+ min-height:540px;
+}
+.chats{border-right:1px solid #e6eee9;min-width:0}
+.chathead,.conversation-head{
+ padding:16px;border-bottom:1px solid #e6eee9;
+ display:flex;align-items:center;gap:10px;background:#fff;
+}
+.chathead h3,.conversation-head h3{font-size:15px;margin:0}
+.archive-toggle{width:100%;margin-top:12px;padding:10px;font-size:12px}
+.search{
+ width:100%;margin-top:10px;
+ background:#f8fbf9;border:1px solid var(--line);
+ border-radius:11px;padding:11px;color:var(--text);
+ outline:none;
+}
+.search:focus{border-color:#77cba1;box-shadow:0 0 0 3px #e7f7ee}
+.search::placeholder{color:#9aa9a1}
+.chat-list{max-height:620px;overflow:auto;background:white}
+.chat-item{
+ padding:14px;border-bottom:1px solid #f0f4f1;
+ cursor:pointer;transition:background .15s;
+}
+.chat-item:hover{background:#f6fbf8}
+.chat-item.active{background:#eaf7ef}
+.chat-name{font-size:13px;font-weight:800;color:#21392e}
+.chat-preview{
+ font-size:11px;color:var(--muted);margin-top:6px;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
 .chat-time{font-size:10px;color:var(--muted);float:right}
-.conversation{display:flex;flex-direction:column;min-width:0;min-height:480px}
-.messages{flex:1;overflow:auto;padding:18px;background:#0d151d;display:flex;flex-direction:column;gap:9px}
-.bubble{max-width:min(78%,520px);min-width:110px;padding:10px 12px;border-radius:12px;background:#1a2a37;font-size:13px;line-height:1.5;overflow-wrap:anywhere;align-self:flex-start}
-.bubble.outgoing{align-self:flex-end;background:#075e48}
-.bubble.deleted{opacity:.7;font-style:italic}
-.bubble time{display:block;text-align:right;font-size:9px;color:#b6c8c4;margin-top:5px}
-.audio-player{display:flex;align-items:center;gap:9px;margin-top:5px;min-width:190px;max-width:100%}
-.audio-play{width:38px;height:38px;flex:0 0 38px;border:0;border-radius:50%;background:var(--green);color:#062016;font-size:16px;font-weight:900}
+.conversation{
+ display:flex;flex-direction:column;min-width:0;min-height:540px;
+ background:white;
+}
+.messages{
+ flex:1;overflow:auto;padding:18px;
+ background-color:#f5f9f7;
+ background-image:radial-gradient(#dfeae4 .7px,transparent .7px);
+ background-size:16px 16px;
+ display:flex;flex-direction:column;gap:10px;
+}
+.bubble{
+ max-width:min(78%,520px);min-width:110px;
+ padding:11px 13px;border-radius:14px;
+ background:white;color:#263a30;
+ border:1px solid #e4ece7;
+ box-shadow:0 2px 6px rgba(28,60,43,.035);
+ font-size:13px;line-height:1.55;
+ overflow-wrap:anywhere;align-self:flex-start;
+}
+.bubble.outgoing{
+ align-self:flex-end;
+ background:#e0f5e9;color:#173e2c;border-color:#c9ead7;
+}
+.bubble.deleted{
+ background:#fff4f2;color:#a0443c;border-color:#f2d8d3;
+ font-style:italic;
+}
+.bubble time{
+ display:block;text-align:right;font-size:9px;
+ color:#84958c;margin-top:6px;
+}
+.audio-player{
+ display:flex;align-items:center;gap:9px;
+ margin-top:7px;min-width:190px;max-width:100%;
+}
+.audio-play{
+ width:38px;height:38px;flex:0 0 38px;
+ border:0;border-radius:50%;
+ background:var(--green);color:white;
+ font-size:16px;font-weight:900;
+ box-shadow:0 3px 9px rgba(11,155,104,.2);
+}
 .audio-track{min-width:0;flex:1}
 .audio-progress{width:100%;height:5px;accent-color:var(--green);cursor:pointer}
-.audio-duration{font-size:10px;color:#c2d3ce;white-space:nowrap}
-.audio-label{font-size:10px;color:#c2d3ce;margin-bottom:5px}
+.audio-duration{font-size:10px;color:#61766a;white-space:nowrap}
+.audio-label{font-size:10px;color:#61766a;margin-bottom:5px}
 .audio-player audio{display:none}
-.empty{padding:28px 15px;text-align:center;color:var(--muted);font-size:12px;line-height:1.7}
-.notice{display:none;color:#ff9da7;background:#3b1c25;border:1px solid #66303a;border-radius:9px;padding:10px;font-size:12px;margin-top:10px}
-.foot{color:#60717e;font-size:10px;text-align:center;margin:16px 0}
+.empty{
+ padding:28px 15px;text-align:center;
+ color:#82928a;font-size:12px;line-height:1.7;
+}
+.notice{
+ display:none;color:#9b342f;background:#fff1ef;
+ border:1px solid #f1d1cc;border-radius:10px;
+ padding:11px;font-size:12px;margin-top:12px;
+}
+.foot{color:#91a098;font-size:10px;text-align:center;margin:18px 0}
 .hidden{display:none!important}
+button:focus-visible,input:focus-visible{
+ outline:3px solid rgba(11,155,104,.22);outline-offset:2px;
+}
 @media(max-width:850px){
  .layout{grid-template-columns:1fr}
  .chatbox{grid-template-columns:minmax(125px,38%) minmax(0,1fr)}
- .app{padding:12px}
+ .app{padding:14px}
+ .side{padding:16px}
+ .connection{padding:16px}
 }
 @media(max-width:520px){
- .chatbox{grid-template-columns:115px minmax(0,1fr)}
+ .app{padding:10px}
+ .top{margin-bottom:14px}
+ .brand{font-size:18px}
+ .topright{font-size:10px}
+ .chatbox{grid-template-columns:115px minmax(0,1fr);min-height:520px}
  .chat-item{padding:11px 8px}
  .chathead,.conversation-head{padding:11px 8px}
  .messages{padding:10px 7px}
@@ -119,7 +259,6 @@ button{cursor:pointer}
   </div>
   <span class="pill" id="badge">READY</span>
  </div>
-
  <div class="connection-inner">
   <img id="qr" class="qr" alt="WhatsApp QR code">
   <div id="status" class="status">Create or select a session to begin.</div>
@@ -154,9 +293,7 @@ button{cursor:pointer}
    </div>
   </div>
   <div id="messages" class="messages">
-   <div class="empty">
-    Conversations will appear here after WhatsApp is connected and messages are captured.
-   </div>
+   <div class="empty">Conversations will appear here after WhatsApp is connected and messages are captured.</div>
   </div>
  </div>
 </section>
@@ -188,336 +325,213 @@ function loadSessions(){
  try{
   const x=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");
   savedSessions=Array.isArray(x)?x:[];
- }catch{
-  savedSessions=[];
- }
+ }catch{savedSessions=[];}
 }
-
 function saveSessions(){
  localStorage.setItem(STORAGE_KEY,JSON.stringify(savedSessions));
 }
-
 function activeSession(){
  return savedSessions.find(s=>s.internalId===activeInternalId);
 }
-
 function notice(msg){
  $("notice").textContent=msg;
  $("notice").style.display="block";
 }
-
 function clearNotice(){
  $("notice").style.display="none";
 }
-
 function setStatus(msg,badge){
  $("status").textContent=msg;
  $("badge").textContent=badge||"READY";
 }
-
 function showQr(qr){
  if(!qr)return;
  $("qr").src=qr;
  $("qr").style.display="block";
- setStatus(
-  "QR ready. Scan with WhatsApp → Linked devices → Link a device.",
-  "WAITING FOR SCAN"
- );
+ setStatus("QR ready. Scan with WhatsApp → Linked devices → Link a device.","WAITING FOR SCAN");
 }
-
 function clearQr(){
  $("qr").removeAttribute("src");
  $("qr").style.display="none";
 }
-
 function showConnected(id){
  const s=activeSession();
  if(!s)return;
-
  s.sessionId=id;
  s.status="connected";
  saveSessions();
  renderSessions();
  clearQr();
-
  $("sidValue").textContent=id;
  $("sid").style.display="block";
  $("disconnectBtn").classList.remove("hidden");
-
  setStatus("WhatsApp connected. Loading your chats…","CONNECTED");
  loadChats();
 }
-
 function renderSessions(){
  const list=$("sessionList");
  list.innerHTML="";
-
  if(!savedSessions.length){
   list.innerHTML='<div class="empty">No sessions yet. Create one to start.</div>';
   return;
  }
-
  savedSessions.forEach(s=>{
   const el=document.createElement("div");
-  el.className="session-item"+(
-   s.internalId===activeInternalId?" active":""
-  );
-
+  el.className="session-item"+(s.internalId===activeInternalId?" active":"");
   const title=document.createElement("div");
   title.className="session-title";
   title.textContent=s.sessionId||"Pending WhatsApp session";
-
   const meta=document.createElement("div");
   meta.className="session-meta";
   meta.textContent=s.status==="connected"?"Connected":(s.status||"Waiting");
-
   const state=document.createElement("div");
   state.className="session-state";
   state.textContent=s.status==="connected"?"● CONNECTED":"○ NOT CONNECTED";
-
   el.append(title,meta,state);
   el.onclick=()=>selectSession(s.internalId);
   list.append(el);
  });
 }
-
 function disconnectSocket(){
- if(activeSocket){
-  activeSocket.disconnect();
-  activeSocket=null;
- }
+ if(activeSocket){activeSocket.disconnect();activeSocket=null;}
 }
-
 function contactName(id){
  const c=contacts.find(x=>x.contact_id===id);
  return c?.name||c?.notify||c?.verified_name||id?.split("@")[0]||"Unknown";
 }
-
 function fmtTime(value){
- const d=new Date(
-  Number(value)>1e12?Number(value):Number(value)*1000
- );
-
- return Number.isNaN(d.getTime())?"":d.toLocaleString([],{
-  hour:"2-digit",
-  minute:"2-digit",
-  month:"short",
-  day:"numeric"
- });
+ const d=new Date(Number(value)>1e12?Number(value):Number(value)*1000);
+ return Number.isNaN(d.getTime())?"":d.toLocaleString([],{hour:"2-digit",minute:"2-digit",month:"short",day:"numeric"});
 }
-
 function formatDuration(seconds){
  if(!Number.isFinite(seconds)||seconds<0)return "0:00";
- const m=Math.floor(seconds/60);
- const s=Math.floor(seconds%60);
- return m+":"+String(s).padStart(2,"0");
+ return Math.floor(seconds/60)+":"+String(Math.floor(seconds%60)).padStart(2,"0");
 }
-
 function renderChats(){
  const list=$("chatList");
  if(showingArchive){renderArchiveList();return;}
  const q=$("chatSearch").value.trim().toLowerCase();
  list.innerHTML="";
-
- const filtered=chats.filter(c=>
-  (contactName(c.chat_id)+" "+(c.last_message||""))
-   .toLowerCase().includes(q)
- );
-
+ const filtered=chats.filter(c=>(contactName(c.chat_id)+" "+(c.last_message||"")).toLowerCase().includes(q));
  $("chatCount").textContent=String(chats.length);
-
  if(!filtered.length){
-  list.innerHTML='<div class="empty">'+
-   (chats.length?"No matching chats.":"No captured chats yet. New messages will appear here after connection.")+
-   '</div>';
+  list.innerHTML='<div class="empty">'+(chats.length?"No matching chats.":"No captured chats yet. New messages will appear here after connection.")+'</div>';
   return;
  }
-
  filtered.forEach(c=>{
   const el=document.createElement("div");
-  el.className="chat-item"+(
-   c.chat_id===activeChatId?" active":""
-  );
-
+  el.className="chat-item"+(c.chat_id===activeChatId?" active":"");
   const time=document.createElement("span");
   time.className="chat-time";
   time.textContent=fmtTime(c.last_message_time);
-
   const name=document.createElement("div");
   name.className="chat-name";
   name.textContent=contactName(c.chat_id);
   name.append(time);
-
   const preview=document.createElement("div");
   preview.className="chat-preview";
-  preview.textContent=
-   (c.last_message_direction==="outgoing"?"You: ":"")+
-   (c.last_message||"");
-
+  preview.textContent=(c.last_message_direction==="outgoing"?"You: ":"")+(c.last_message||"");
   el.append(name,preview);
   el.onclick=()=>openChat(c.chat_id);
   list.append(el);
  });
 }
-
 function renderArchiveList(){
  const list=$("chatList");
  list.innerHTML="";
  $("chatCount").textContent=String(archivedMessages.length);
-
  if(!archivedMessages.length){
   list.innerHTML='<div class="empty">No deleted messages have been captured for this session.</div>';
   return;
  }
-
  archivedMessages.forEach(m=>{
   const el=document.createElement("div");
   el.className="chat-item";
-
   const name=document.createElement("div");
   name.className="chat-name";
   name.textContent=contactName(m.chat_id);
-
   const time=document.createElement("span");
   time.className="chat-time";
   time.textContent=fmtTime(m.timestamp);
   name.append(time);
-
   const preview=document.createElement("div");
   preview.className="chat-preview";
   preview.textContent=m.body||"Deleted message";
-
   el.append(name,preview);
-
   el.addEventListener("click",async()=>{
    showingArchive=false;
    $("archiveBtn").textContent="Show deleted messages";
    $("chatSearch").classList.remove("hidden");
-
    await openChat(m.chat_id);
-
    const target=document.getElementById("msg-"+m.message_id);
    if(target)target.scrollIntoView({behavior:"smooth",block:"center"});
   });
-
   list.append(el);
  });
 }
-
 async function loadArchive(){
  const s=activeSession();
  if(!s||s.status!=="connected")return;
-
  try{
   const d=await api("/api/archive/"+encodeURIComponent(s.internalId));
   archivedMessages=d.messages||[];
-
   if(showingArchive)renderArchiveList();
- }catch(e){
-  notice("Could not load deleted messages: "+e.message);
- }
+ }catch(e){notice("Could not load deleted messages: "+e.message);}
 }
-
 async function toggleArchive(){
  showingArchive=!showingArchive;
-
  $("archiveBtn").textContent=showingArchive?"Show chats":"Show deleted messages";
  $("chatSearch").classList.toggle("hidden",showingArchive);
-
- if(showingArchive){
-  await loadArchive();
-  renderArchiveList();
- }else{
-  renderChats();
- }
+ if(showingArchive){await loadArchive();renderArchiveList();}
+ else renderChats();
 }
-
 async function api(path){
  const s=activeSession();
-
  if(!s)throw Error("Select a session first.");
-
- const res=await fetch(path,{
-  headers:{"x-session-key":s.accessKey}
- });
-
+ const res=await fetch(path,{headers:{"x-session-key":s.accessKey}});
  const data=await res.json();
-
  if(!res.ok)throw Error(data.error||"Request failed.");
-
  return data;
 }
-
 async function loadChats(){
  const s=activeSession();
-
  if(!s||s.status!=="connected")return;
-
  try{
   const [a,b]=await Promise.all([
    api("/api/messages/"+encodeURIComponent(s.internalId)+"/chats"),
    api("/api/contacts/"+encodeURIComponent(s.internalId))
   ]);
-
   chats=a.chats||[];
   contacts=b.contacts||[];
-
   renderChats();
-
-  if(activeChatId&&chats.some(c=>c.chat_id===activeChatId)){
-   await loadHistory(activeChatId);
-  }else if(chats.length&&!activeChatId){
-   await openChat(chats[0].chat_id);
-  }
- }catch(e){
-  notice("Could not load chats: "+e.message);
- }
+  if(activeChatId&&chats.some(c=>c.chat_id===activeChatId))await loadHistory(activeChatId);
+  else if(chats.length&&!activeChatId)await openChat(chats[0].chat_id);
+ }catch(e){notice("Could not load chats: "+e.message);}
 }
-
 async function openChat(id){
  activeChatId=id;
  $("conversationName").textContent=contactName(id);
  $("conversationSub").textContent=id;
-
  renderChats();
  await loadHistory(id);
 }
-
 async function loadHistory(id){
  try{
   const s=activeSession();
   if(!s)return;
-
-  const d=await api(
-   "/api/messages/"+encodeURIComponent(s.internalId)+
-   "/history/"+encodeURIComponent(id)
-  );
-
+  const d=await api("/api/messages/"+encodeURIComponent(s.internalId)+"/history/"+encodeURIComponent(id));
   renderMessages(d.messages||[]);
- }catch(e){
-  $("messages").textContent="Could not load conversation: "+e.message;
- }
+ }catch(e){$("messages").textContent="Could not load conversation: "+e.message;}
 }
-
 function audioUrl(messageId,chatId){
  const s=activeSession();
-
- return "/api/messages/"+encodeURIComponent(s.internalId)+
-  "/media/"+encodeURIComponent(messageId)+
-  "?chatId="+encodeURIComponent(chatId);
+ return "/api/messages/"+encodeURIComponent(s.internalId)+"/media/"+encodeURIComponent(messageId)+"?chatId="+encodeURIComponent(chatId);
 }
-
-/*
- * Audio is fetched with the session key because a normal
- * HTML audio src request cannot attach our authentication header.
- */
 function createAudioPlayer(message){
  const wrap=document.createElement("div");
  wrap.className="audio-player";
-
  const audio=document.createElement("audio");
  audio.preload="none";
-
  let audioLoaded=false;
  let audioObjectUrl=null;
 
@@ -529,7 +543,6 @@ function createAudioPlayer(message){
 
  const track=document.createElement("div");
  track.className="audio-track";
-
  const label=document.createElement("div");
  label.className="audio-label";
  label.textContent="Voice message";
@@ -550,165 +563,80 @@ function createAudioPlayer(message){
  wrap.append(play,track,duration,audio);
 
  play.addEventListener("click",async()=>{
-  if(!audio.paused){
-   audio.pause();
-   return;
-  }
-
-  document.querySelectorAll(".audio-player audio").forEach(other=>{
-   if(other!==audio)other.pause();
-  });
-
+  if(!audio.paused){audio.pause();return;}
+  document.querySelectorAll(".audio-player audio").forEach(other=>{if(other!==audio)other.pause();});
   try{
    if(!audioLoaded){
     const s=activeSession();
-
-    if(!s){
-     throw Error("Select your WhatsApp session again.");
-    }
-
-    const response=await fetch(
-     audioUrl(message.messageId,message.chatId),
-     {
-      method:"GET",
-      headers:{
-       "x-session-key":s.accessKey
-      },
-      cache:"no-store"
-     }
-    );
-
+    if(!s)throw Error("Select your WhatsApp session again.");
+    const response=await fetch(audioUrl(message.messageId,message.chatId),{
+     method:"GET",
+     headers:{"x-session-key":s.accessKey},
+     cache:"no-store"
+    });
     if(!response.ok){
      let reason="Audio request failed ("+response.status+").";
-
-     try{
-      const data=await response.json();
-      if(data.error)reason=data.error;
-     }catch{}
-
+     try{const data=await response.json();if(data.error)reason=data.error;}catch{}
      throw Error(reason);
     }
-
     const blob=await response.blob();
-
-    if(!blob.size){
-     throw Error("The saved audio file is empty.");
-    }
-
+    if(!blob.size)throw Error("The saved audio file is empty.");
     audioObjectUrl=URL.createObjectURL(blob);
     audio.src=audioObjectUrl;
     audio.load();
     audioLoaded=true;
    }
-
    await audio.play();
    clearNotice();
-
-  }catch(error){
-   notice("Audio playback failed: "+(error.message||"Please try again."));
-  }
+  }catch(error){notice("Audio playback failed: "+(error.message||"Please try again."));}
  });
-
- audio.addEventListener("play",()=>{
-  play.textContent="Ⅱ";
- });
-
- audio.addEventListener("pause",()=>{
-  play.textContent="▶";
- });
-
- audio.addEventListener("loadedmetadata",()=>{
-  duration.textContent=formatDuration(audio.duration);
- });
-
+ audio.addEventListener("play",()=>{play.textContent="Ⅱ";});
+ audio.addEventListener("pause",()=>{play.textContent="▶";});
+ audio.addEventListener("loadedmetadata",()=>{duration.textContent=formatDuration(audio.duration);});
  audio.addEventListener("timeupdate",()=>{
   if(Number.isFinite(audio.duration)&&audio.duration>0){
-   progress.value=String(
-    Math.round(audio.currentTime/audio.duration*1000)
-   );
-
-   duration.textContent=
-    formatDuration(audio.currentTime)+" / "+
-    formatDuration(audio.duration);
+   progress.value=String(Math.round(audio.currentTime/audio.duration*1000));
+   duration.textContent=formatDuration(audio.currentTime)+" / "+formatDuration(audio.duration);
   }
  });
-
- audio.addEventListener("ended",()=>{
-  play.textContent="▶";
-  progress.value="0";
- });
-
- audio.addEventListener("error",()=>{
-  notice("The saved audio format could not be decoded by this browser.");
- });
-
+ audio.addEventListener("ended",()=>{play.textContent="▶";progress.value="0";});
+ audio.addEventListener("error",()=>{notice("The saved audio format could not be decoded by this browser.");});
  progress.addEventListener("input",()=>{
-  if(Number.isFinite(audio.duration)&&audio.duration>0){
-   audio.currentTime=
-    (Number(progress.value)/1000)*audio.duration;
-  }
+  if(Number.isFinite(audio.duration)&&audio.duration>0)audio.currentTime=(Number(progress.value)/1000)*audio.duration;
  });
-
  wrap.addEventListener("DOMNodeRemoved",()=>{
-  if(audioObjectUrl){
-   URL.revokeObjectURL(audioObjectUrl);
-   audioObjectUrl=null;
-  }
+  if(audioObjectUrl){URL.revokeObjectURL(audioObjectUrl);audioObjectUrl=null;}
  });
-
  return wrap;
 }
-
 function appendMessage(m,scroll=true){
  if(m.chatId!==activeChatId)return;
-
  const box=$("messages");
  const empty=box.querySelector(".empty");
-
  if(empty)box.innerHTML="";
-
  let el=document.getElementById("msg-"+m.messageId);
-
- if(!el){
-  el=document.createElement("div");
-  el.id="msg-"+m.messageId;
-  box.append(el);
- }
-
- el.className="bubble"+
-  (m.direction==="outgoing"?" outgoing":"")+
-  (m.is_deleted?" deleted":"");
-
+ if(!el){el=document.createElement("div");el.id="msg-"+m.messageId;box.append(el);}
+ el.className="bubble"+(m.direction==="outgoing"?" outgoing":"")+(m.is_deleted?" deleted":"");
  el.innerHTML="";
-
- if(m.is_deleted){
-  el.textContent="This message was deleted";
- }else{
+ if(m.is_deleted)el.textContent="This message was deleted";
+ else{
   const body=document.createElement("div");
   body.textContent=m.body||"";
   el.append(body);
-
-  if(m.has_media&&m.media_mime_type?.startsWith("audio/")){
-   el.append(createAudioPlayer(m));
-  }
+  if(m.has_media&&m.media_mime_type?.startsWith("audio/"))el.append(createAudioPlayer(m));
  }
-
  const time=document.createElement("time");
  time.textContent=fmtTime(m.timestamp);
  el.append(time);
-
  if(scroll)box.scrollTop=box.scrollHeight;
 }
-
 function renderMessages(items){
  const box=$("messages");
  box.innerHTML="";
-
  if(!items.length){
   box.innerHTML='<div class="empty">No captured messages in this conversation yet.</div>';
   return;
  }
-
  items.forEach(m=>{
   appendMessage({
    chatId:m.chat_id,
@@ -722,124 +650,69 @@ function renderMessages(items){
    media_mime_type:m.media_mime_type
   },false);
  });
-
  box.scrollTop=box.scrollHeight;
 }
-
 function markDeleted(m){
  if(m.chatId!==activeChatId)return;
-
  const el=document.getElementById("msg-"+m.messageId);
-
- if(el){
-  el.classList.add("deleted");
-  el.textContent="This message was deleted";
- }
+ if(el){el.classList.add("deleted");el.textContent="This message was deleted";}
 }
-
 async function selectSession(id){
  disconnectSocket();
  clearNotice();
-
  activeInternalId=id;
  activeChatId=null;
  chats=[];
  contacts=[];
  archivedMessages=[];
  showingArchive=false;
-
  $("archiveBtn").textContent="Show deleted messages";
  $("chatSearch").classList.remove("hidden");
-
  renderSessions();
-
  $("sid").style.display="none";
  $("disconnectBtn").classList.add("hidden");
  clearQr();
-
  $("chatList").innerHTML='<div class="empty">Loading session…</div>';
  $("messages").innerHTML='<div class="empty">Select a conversation.</div>';
-
  const s=activeSession();
  if(!s)return;
-
  if(s.sessionId){
   $("sidValue").textContent=s.sessionId;
   $("sid").style.display="block";
  }
-
  setStatus("Checking session…","CONNECTING");
-
- activeSocket=io({
-  auth:{
-   internalId:s.internalId,
-   accessKey:s.accessKey
-  }
- });
-
+ activeSocket=io({auth:{internalId:s.internalId,accessKey:s.accessKey}});
  activeSocket.on("connect",async()=>{
   try{
-   const d=await api(
-    "/api/sessions/pending/"+encodeURIComponent(s.internalId)
-   );
-
+   const d=await api("/api/sessions/pending/"+encodeURIComponent(s.internalId));
    s.status=d.status||s.status;
-
-   if(d.sessionId){
-    showConnected(d.sessionId);
-   }else{
+   if(d.sessionId)showConnected(d.sessionId);
+   else{
     saveSessions();
     renderSessions();
-
-    setStatus(
-     "Waiting for WhatsApp QR code. No account is linked yet.",
-     "WAITING"
-    );
-
-    $("chatList").innerHTML=
-     '<div class="empty">Connect this WhatsApp account to start capturing messages.</div>';
+    setStatus("Waiting for WhatsApp QR code. No account is linked yet.","WAITING");
+    $("chatList").innerHTML='<div class="empty">Connect this WhatsApp account to start capturing messages.</div>';
    }
-  }catch(e){
-   notice(e.message);
-   setStatus("Could not verify session","ERROR");
-  }
+  }catch(e){notice(e.message);setStatus("Could not verify session","ERROR");}
  });
-
  activeSocket.on("connect_error",e=>{
   notice("Dashboard connection failed: "+e.message);
   setStatus("Dashboard connection error","ERROR");
  });
-
- activeSocket.on("whatsapp:qr",d=>{
-  if(activeInternalId===id&&d?.qr)showQr(d.qr);
- });
-
- activeSocket.on("session:connected",d=>{
-  if(activeInternalId===id&&d?.sessionId){
-   showConnected(d.sessionId);
-  }
- });
-
+ activeSocket.on("whatsapp:qr",d=>{if(activeInternalId===id&&d?.qr)showQr(d.qr);});
+ activeSocket.on("session:connected",d=>{if(activeInternalId===id&&d?.sessionId)showConnected(d.sessionId);});
  activeSocket.on("whatsapp:status",d=>{
   if(activeInternalId!==id||!d)return;
-
   if(d.status!=="connected"){
    s.status=d.status;
    saveSessions();
    renderSessions();
-
-   setStatus(
-    "WhatsApp status: "+d.status,
-    d.status.toUpperCase()
-   );
+   setStatus("WhatsApp status: "+d.status,d.status.toUpperCase());
   }
  });
-
  activeSocket.on("message:new",m=>{
   if(activeInternalId!==id)return;
-
   const c=chats.find(x=>x.chat_id===m.chatId);
-
   if(c){
    c.last_message=m.body;
    c.last_message_direction=m.direction;
@@ -853,42 +726,30 @@ async function selectSession(id){
     message_count:1
    });
   }
-
   renderChats();
   appendMessage(m);
  });
-
  activeSocket.on("message:deleted",m=>{
   if(activeInternalId!==id)return;
   markDeleted(m);
   loadArchive();
  });
-
  activeSocket.on("contact:updated",()=>loadChats());
 }
-
 async function createSession(){
  if(creating)return;
-
  creating=true;
  $("createBtn").disabled=true;
  $("createBtn").textContent="Creating…";
-
  try{
   const r=await fetch("/api/sessions",{
    method:"POST",
    headers:{"Content-Type":"application/json"},
    body:"{}"
   });
-
   const d=await r.json();
-
   if(!r.ok)throw Error(d.error||"Could not create session");
-
-  if(!d.internalId||!d.accessKey){
-   throw Error("Server did not return session credentials");
-  }
-
+  if(!d.internalId||!d.accessKey)throw Error("Server did not return session credentials");
   const s={
    internalId:d.internalId,
    accessKey:d.accessKey,
@@ -896,13 +757,10 @@ async function createSession(){
    status:d.status||"connecting",
    createdAt:new Date().toISOString()
   };
-
   savedSessions.push(s);
   saveSessions();
   renderSessions();
-
   await selectSession(s.internalId);
-
  }catch(e){
   notice(e.message);
   setStatus("Session creation failed","ERROR");
@@ -912,42 +770,25 @@ async function createSession(){
   $("createBtn").textContent="＋ Create WhatsApp session";
  }
 }
-
 async function disconnectActive(){
  const s=activeSession();
-
  if(!s||!confirm("Disconnect this WhatsApp session?"))return;
-
  try{
-  const r=await fetch(
-   "/api/sessions/pending/"+
-   encodeURIComponent(s.internalId)+
-   "/disconnect",
-   {
-    method:"POST",
-    headers:{"x-session-key":s.accessKey}
-   }
-  );
-
+  const r=await fetch("/api/sessions/pending/"+encodeURIComponent(s.internalId)+"/disconnect",{
+   method:"POST",
+   headers:{"x-session-key":s.accessKey}
+  });
   const d=await r.json();
-
   if(!r.ok)throw Error(d.error||"Disconnect failed");
-
   s.status="disconnected";
   saveSessions();
-
   disconnectSocket();
   clearQr();
-
   $("sid").style.display="none";
   $("disconnectBtn").classList.add("hidden");
-
   setStatus("Session disconnected","DISCONNECTED");
   renderSessions();
-
- }catch(e){
-  notice(e.message);
- }
+ }catch(e){notice(e.message);}
 }
 
 $("archiveBtn").addEventListener("click",toggleArchive);
@@ -957,10 +798,7 @@ $("chatSearch").addEventListener("input",renderChats);
 
 loadSessions();
 renderSessions();
-
-if(savedSessions.length){
- selectSession(savedSessions[0].internalId);
-}
+if(savedSessions.length)selectSession(savedSessions[0].internalId);
 </script>
 </body>
 </html>
