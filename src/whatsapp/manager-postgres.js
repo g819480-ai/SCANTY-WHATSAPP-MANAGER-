@@ -86,6 +86,45 @@ async function processMessages(sessionId, messages, io) {
   }
 }
 
+async function saveContactsFromMessages(sessionId, messages, io, sock) {
+  const contacts = [];
+
+  for (const message of messages || []) {
+    const key = message?.key;
+    if (!key) continue;
+
+    // For incoming messages, the remote JID identifies the sender.
+    // For outgoing messages, use the recipient JID.
+    const contactId = key.remoteJid;
+
+    if (
+      !contactId ||
+      (
+        !contactId.endsWith("@s.whatsapp.net") &&
+        !contactId.endsWith("@lid")
+      )
+    ) {
+      continue;
+    }
+
+    const name = key.fromMe
+      ? null
+      : message.pushName || null;
+
+    if (name) {
+      contacts.push({
+        id: contactId,
+        name,
+        notify: name
+      });
+    }
+  }
+
+  if (contacts.length) {
+    await saveWhatsAppContacts(sessionId, contacts, io);
+  }
+}
+
 export function getSessionQr(sessionInternalId) {
   return sessions.get(sessionInternalId)?.qr || null;
 }
@@ -144,10 +183,7 @@ export async function connectWhatsApp(sessionInternalId, io) {
       logger,
       printQRInTerminal: false,
       markOnlineOnConnect: false,
-
-      // Request WhatsApp history synchronization.
       syncFullHistory: true,
-
       browser: ["Mac OS", "Chrome", "1.0.0"],
       connectTimeoutMs: 60000,
       defaultQueryTimeoutMs: 60000,
@@ -165,12 +201,33 @@ export async function connectWhatsApp(sessionInternalId, io) {
       });
     });
 
-    // Live incoming and outgoing messages.
-    sock.ev.on("messages.upsert", ({ messages }) => {
-      processMessages(sessionInternalId, messages, io);
+    // Capture all live incoming and outgoing message batches.
+    sock.ev.on("messages.upsert", async ({ messages, type }) => {
+      const batch = messages || [];
+
+      console.log(`[WA ${sessionInternalId}] Message batch received:`, {
+        type: type || "unknown",
+        count: batch.length
+      });
+
+      try {
+        await processMessages(sessionInternalId, batch, io);
+
+        await saveContactsFromMessages(
+          sessionInternalId,
+          batch,
+          io,
+          sock
+        );
+      } catch (error) {
+        logError(
+          `[WA ${sessionInternalId}] Message batch processing failed:`,
+          error
+        );
+      }
     });
 
-    // Historical messages delivered by WhatsApp.
+    // Capture history if WhatsApp sends it to this connected device.
     sock.ev.on("messaging-history.set", async history => {
       if (sessions.get(sessionInternalId) !== session) return;
 
@@ -240,7 +297,12 @@ export async function connectWhatsApp(sessionInternalId, io) {
       }
     });
 
+    // Save newly received contacts.
     sock.ev.on("contacts.upsert", contacts => {
+      console.log(`[WA ${sessionInternalId}] Contacts received:`, {
+        count: contacts?.length || 0
+      });
+
       saveWhatsAppContacts(
         sessionInternalId,
         contacts,
@@ -253,7 +315,12 @@ export async function connectWhatsApp(sessionInternalId, io) {
       });
     });
 
+    // Save contact name changes.
     sock.ev.on("contacts.update", contacts => {
+      console.log(`[WA ${sessionInternalId}] Contact updates received:`, {
+        count: contacts?.length || 0
+      });
+
       saveWhatsAppContacts(
         sessionInternalId,
         contacts,
