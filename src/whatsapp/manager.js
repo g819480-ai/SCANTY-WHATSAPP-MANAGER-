@@ -10,16 +10,19 @@ import pino from "pino";
 import path from "node:path";
 import fs from "node:fs/promises";
 import db from "../db.js";
+import { saveWhatsAppMessage } from "./messages.js";
 
 const logger = pino({ level: "silent" });
-
 const sessions = new Map();
 
 const sessionRoot = path.resolve(
   process.env.WA_SESSION_PATH || "./sessions"
 );
 
-await fs.mkdir(sessionRoot, { recursive: true, mode: 0o700 });
+await fs.mkdir(sessionRoot, {
+  recursive: true,
+  mode: 0o700
+});
 
 export function getConnectionStatus(userId) {
   const session = sessions.get(userId);
@@ -33,20 +36,28 @@ export function getConnectionStatus(userId) {
 export async function connectWhatsApp(userId, io) {
   const existing = sessions.get(userId);
 
-  if (existing?.status === "connected" || existing?.status === "connecting") {
+  if (
+    existing?.status === "connected" ||
+    existing?.status === "connecting"
+  ) {
     return getConnectionStatus(userId);
   }
 
   const authDirectory = path.join(sessionRoot, userId);
 
-  await fs.mkdir(authDirectory, { recursive: true, mode: 0o700 });
+  await fs.mkdir(authDirectory, {
+    recursive: true,
+    mode: 0o700
+  });
 
   const { state, saveCreds } =
     await useMultiFileAuthState(authDirectory);
 
   const session = {
     status: "connecting",
-    socket: null
+    socket: null,
+    manualClose: false,
+    reconnectTimer: null
   };
 
   sessions.set(userId, session);
@@ -64,15 +75,39 @@ export async function connectWhatsApp(userId, io) {
     printQRInTerminal: false,
     markOnlineOnConnect: false,
     syncFullHistory: false,
-    browser: ["SCANTY WHATSAPP MANAGER", "Chrome", "1.0.0"]
+    browser: [
+      "SCANTY WHATSAPP MANAGER",
+      "Chrome",
+      "1.0.0"
+    ]
   });
 
   session.socket = sock;
 
   sock.ev.on("creds.update", saveCreds);
 
+  // Capture incoming and outgoing messages.
+  sock.ev.on("messages.upsert", ({ messages }) => {
+    for (const message of messages || []) {
+      try {
+        saveWhatsAppMessage(userId, message, io);
+      } catch (error) {
+        console.error(
+          "Message save failed:",
+          error.message
+        );
+      }
+    }
+  });
+
   sock.ev.on("connection.update", async (update) => {
-    const { connection, lastDisconnect, qr } = update;
+    const {
+      connection,
+      lastDisconnect,
+      qr
+    } = update;
+
+    if (sessions.get(userId) !== session) return;
 
     if (qr) {
       try {
@@ -82,7 +117,10 @@ export async function connectWhatsApp(userId, io) {
           qr: qrDataUrl
         });
       } catch (error) {
-        console.error("QR generation failed:", error.message);
+        console.error(
+          "QR generation failed:",
+          error.message
+        );
       }
     }
 
@@ -104,13 +142,10 @@ export async function connectWhatsApp(userId, io) {
       const statusCode =
         lastDisconnect?.error?.output?.statusCode;
 
-      const loggedOut = statusCode === DisconnectReason.loggedOut;
+      const loggedOut =
+        statusCode === DisconnectReason.loggedOut;
 
-      session.status = loggedOut ? "disconnected" : "disconnected";
-
-      if (sessions.get(userId) === session) {
-        sessions.delete(userId);
-      }
+      session.status = "disconnected";
 
       db.prepare(`
         UPDATE whatsapp_sessions
@@ -123,30 +158,56 @@ export async function connectWhatsApp(userId, io) {
         loggedOut
       });
 
-      if (!loggedOut) {
-        setTimeout(() => {
-          connectWhatsApp(userId, io).catch((error) => {
-            console.error("Reconnect failed:", error.message);
-          });
-        }, 3000);
+      if (session.manualClose || loggedOut) {
+        if (sessions.get(userId) === session) {
+          sessions.delete(userId);
+        }
+        return;
       }
+
+      if (sessions.get(userId) === session) {
+        sessions.delete(userId);
+      }
+
+      session.reconnectTimer = setTimeout(() => {
+        connectWhatsApp(userId, io).catch(error => {
+          console.error(
+            "Reconnect failed:",
+            error.message
+          );
+        });
+      }, 3000);
     }
   });
 
-  return { status: "connecting" };
+  return {
+    status: "connecting"
+  };
 }
 
 export async function disconnectWhatsApp(userId) {
   const session = sessions.get(userId);
 
-  if (session?.socket) {
-    session.socket.ev.removeAllListeners("connection.update");
-    session.socket.ev.removeAllListeners("creds.update");
+  if (session) {
+    session.manualClose = true;
 
-    try {
-      session.socket.end(undefined);
-    } catch (error) {
-      console.error("Socket shutdown error:", error.message);
+    if (session.reconnectTimer) {
+      clearTimeout(session.reconnectTimer);
+    }
+
+    if (session.socket) {
+      session.socket.ev.removeAllListeners(
+        "connection.update"
+      );
+
+      try {
+        session.socket.end(undefined);
+      } catch (error) {
+        console.error(
+          "Socket shutdown error:",
+          error.message
+        );
+      }
     }
   }
 
@@ -158,23 +219,43 @@ export async function disconnectWhatsApp(userId) {
     WHERE user_id = ?
   `).run(userId);
 
-  return { status: "disconnected" };
+  return {
+    status: "disconnected"
+  };
 }
 
 export async function logoutWhatsApp(userId) {
   const session = sessions.get(userId);
 
-  if (session?.socket) {
-    try {
-      await session.socket.logout();
-    } catch (error) {
-      console.error("WhatsApp logout error:", error.message);
+  if (session) {
+    session.manualClose = true;
+
+    if (session.reconnectTimer) {
+      clearTimeout(session.reconnectTimer);
+    }
+
+    if (session.socket) {
+      session.socket.ev.removeAllListeners(
+        "connection.update"
+      );
+
+      try {
+        await session.socket.logout();
+      } catch (error) {
+        console.error(
+          "WhatsApp logout error:",
+          error.message
+        );
+      }
     }
   }
 
   sessions.delete(userId);
 
-  const authDirectory = path.join(sessionRoot, userId);
+  const authDirectory = path.join(
+    sessionRoot,
+    userId
+  );
 
   await fs.rm(authDirectory, {
     recursive: true,
@@ -187,5 +268,7 @@ export async function logoutWhatsApp(userId) {
     WHERE user_id = ?
   `).run(userId);
 
-  return { status: "logged_out" };
+  return {
+    status: "logged_out"
+  };
 }
