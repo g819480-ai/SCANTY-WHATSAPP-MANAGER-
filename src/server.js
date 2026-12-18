@@ -16,7 +16,8 @@ import archiveRoutes from "./routes/archive-postgres.js";
 
 import {
   getSessionQr,
-  connectWhatsApp
+  connectWhatsApp,
+  stopAllWhatsApp
 } from "./whatsapp/manager-postgres.js";
 
 import {
@@ -164,18 +165,29 @@ async function startServer() {
   }
 }
 
+let isShuttingDown = false;
+
 async function shutdown(signal) {
+  if (isShuttingDown) return;
+  isShuttingDown = true;
+
   console.log(`${signal} received. Shutting down...`);
 
-  io.close(async () => {
-    try {
-      await closeDatabase();
-      process.exit(0);
-    } catch (error) {
-      console.error("Shutdown failed:", error.message);
-      process.exit(1);
-    }
-  });
+  try {
+    await stopAllWhatsApp();
+
+    await new Promise(resolve => {
+      io.close(() => resolve());
+    });
+
+    await closeDatabase();
+
+    console.log("Shutdown completed successfully.");
+    process.exit(0);
+  } catch (error) {
+    console.error("Shutdown failed:", error.message);
+    process.exit(1);
+  }
 }
 
 process.once("SIGTERM", () => shutdown("SIGTERM"));
