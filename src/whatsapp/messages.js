@@ -1,3 +1,4 @@
+
 import db from "../db.js";
 
 function getMessageText(message) {
@@ -33,7 +34,6 @@ export function saveWhatsAppMessage(userId, message, io) {
 
   if (!chatId || !messageId) return;
 
-  // Private individual chats only.
   if (
     chatId.endsWith("@g.us") ||
     chatId.endsWith("@broadcast") ||
@@ -49,9 +49,13 @@ export function saveWhatsAppMessage(userId, message, io) {
     ? "me"
     : key.participant || key.remoteJid;
 
-  const direction = key.fromMe ? "outgoing" : "incoming";
+  const direction = key.fromMe
+    ? "outgoing"
+    : "incoming";
 
-  const timestamp = Number(message.messageTimestamp || Math.floor(Date.now() / 1000));
+  const timestamp = Number(
+    message.messageTimestamp || Math.floor(Date.now() / 1000)
+  );
 
   const result = db.prepare(`
     INSERT OR IGNORE INTO messages
@@ -75,7 +79,37 @@ export function saveWhatsAppMessage(userId, message, io) {
       sender,
       body,
       direction,
-      timestamp
+      timestamp,
+      is_deleted: 0
+    });
+  }
+}
+
+export function markMessageDeleted(userId, chatId, messageId, io) {
+  if (!chatId || !messageId) return;
+
+  if (
+    chatId.endsWith("@g.us") ||
+    chatId.endsWith("@broadcast") ||
+    chatId === "status@broadcast"
+  ) {
+    return;
+  }
+
+  const result = db.prepare(`
+    UPDATE messages
+    SET is_deleted = 1
+    WHERE user_id = ?
+      AND chat_id = ?
+      AND message_id = ?
+      AND is_deleted = 0
+  `).run(userId, chatId, messageId);
+
+  if (result.changes > 0) {
+    io.to(`user:${userId}`).emit("message:deleted", {
+      chatId,
+      messageId,
+      is_deleted: 1
     });
   }
 }
