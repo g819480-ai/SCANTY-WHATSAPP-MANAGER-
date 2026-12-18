@@ -14,9 +14,14 @@ import messagesRoutes from "./routes/messages-postgres.js";
 import contactsRoutes from "./routes/contacts-postgres.js";
 import archiveRoutes from "./routes/archive-postgres.js";
 
-import { getSessionQr } from "./whatsapp/manager-postgres.js";
 import {
-  verifyPendingSessionKey
+  getSessionQr,
+  connectWhatsApp
+} from "./whatsapp/manager-postgres.js";
+
+import {
+  verifyPendingSessionKey,
+  listReconnectableSessions
 } from "./whatsapp/session-store-postgres.js";
 
 import {
@@ -82,7 +87,6 @@ app.use("/api/messages", messagesRoutes);
 app.use("/api/contacts", contactsRoutes);
 app.use("/api/archive", archiveRoutes);
 
-// Authenticate every live socket using its private session key.
 io.use(async (socket, next) => {
   try {
     const internalId = socket.handshake.auth?.internalId;
@@ -119,10 +123,6 @@ io.on("connection", socket => {
   }
 
   console.log("Private WhatsApp session socket connected.");
-
-  socket.on("disconnect", () => {
-    console.log("Private WhatsApp session socket disconnected.");
-  });
 });
 
 const PORT = Number(process.env.PORT) || 3000;
@@ -130,6 +130,24 @@ const PORT = Number(process.env.PORT) || 3000;
 async function startServer() {
   try {
     await initializeDatabase();
+
+    const savedSessions = await listReconnectableSessions();
+
+    console.log(
+      `Found ${savedSessions.length} saved WhatsApp session(s).`
+    );
+
+    for (const session of savedSessions) {
+      try {
+        await connectWhatsApp(session.id, io);
+        console.log(`Recovery started for ${session.session_id}.`);
+      } catch (error) {
+        console.error(
+          `Could not restore ${session.session_id}:`,
+          error.message
+        );
+      }
+    }
 
     server.listen(PORT, "0.0.0.0", () => {
       console.log(
@@ -149,16 +167,14 @@ async function startServer() {
 async function shutdown(signal) {
   console.log(`${signal} received. Shutting down...`);
 
-  io.close();
-
-  server.close(async () => {
+  io.close(async () => {
     try {
       await closeDatabase();
+      process.exit(0);
     } catch (error) {
-      console.error("Database shutdown failed:", error.message);
+      console.error("Shutdown failed:", error.message);
+      process.exit(1);
     }
-
-    process.exit(0);
   });
 }
 
