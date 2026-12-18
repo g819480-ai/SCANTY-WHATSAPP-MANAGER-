@@ -3,9 +3,14 @@ import Database from "better-sqlite3";
 import fs from "node:fs";
 import path from "node:path";
 
-const dbPath = process.env.DATABASE_PATH || "./data/scanty.db";
+const dbPath = path.resolve(
+  process.env.DATABASE_PATH || "./data/scanty.db"
+);
 
-fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+fs.mkdirSync(path.dirname(dbPath), {
+  recursive: true,
+  mode: 0o700
+});
 
 const db = new Database(dbPath);
 
@@ -18,14 +23,14 @@ db.exec(`
     name TEXT NOT NULL,
     email TEXT NOT NULL UNIQUE,
     password_hash TEXT NOT NULL,
-    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP
   );
 
   CREATE TABLE IF NOT EXISTS whatsapp_sessions (
     id TEXT PRIMARY KEY,
     user_id TEXT NOT NULL UNIQUE,
     status TEXT NOT NULL DEFAULT 'disconnected',
-    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
   );
 
@@ -35,7 +40,7 @@ db.exec(`
     chat_id TEXT NOT NULL,
     message_id TEXT NOT NULL,
     sender TEXT,
-    body TEXT,
+    body TEXT NOT NULL,
     direction TEXT NOT NULL,
     timestamp INTEGER NOT NULL,
     is_deleted INTEGER NOT NULL DEFAULT 0,
@@ -43,11 +48,26 @@ db.exec(`
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
   );
 
-  CREATE INDEX IF NOT EXISTS idx_messages_user_chat
+  CREATE TABLE IF NOT EXISTS contacts (
+    id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    contact_id TEXT NOT NULL,
+    name TEXT,
+    notify TEXT,
+    verified_name TEXT,
+    updated_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(user_id, contact_id),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_messages_user_chat_time
   ON messages(user_id, chat_id, timestamp);
 
   CREATE INDEX IF NOT EXISTS idx_messages_user_time
   ON messages(user_id, timestamp);
+
+  CREATE INDEX IF NOT EXISTS idx_contacts_user
+  ON contacts(user_id, contact_id);
 `);
 
 export default db;
