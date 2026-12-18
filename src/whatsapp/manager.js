@@ -16,6 +16,10 @@ import {
   markMessageDeleted
 } from "./messages.js";
 
+import {
+  saveWhatsAppContacts
+} from "./contacts.js";
+
 const logger = pino({ level: "silent" });
 const sessions = new Map();
 
@@ -27,6 +31,31 @@ await fs.mkdir(sessionRoot, {
   recursive: true,
   mode: 0o700
 });
+
+function isRevocation(message) {
+  const protocol = message?.message?.protocolMessage;
+
+  return (
+    protocol?.type === 0 ||
+    protocol?.type === "REVOKE"
+  );
+}
+
+function archiveRevocation(userId, message, io) {
+  if (!isRevocation(message)) return;
+
+  const originalKey =
+    message.message.protocolMessage.key;
+
+  if (!originalKey?.remoteJid || !originalKey?.id) return;
+
+  markMessageDeleted(
+    userId,
+    originalKey.remoteJid,
+    originalKey.id,
+    io
+  );
+}
 
 export function getConnectionStatus(userId) {
   const session = sessions.get(userId);
@@ -90,47 +119,72 @@ export async function connectWhatsApp(userId, io) {
 
   sock.ev.on("creds.update", saveCreds);
 
-  // Capture incoming and outgoing messages.
+  // Save incoming and outgoing messages.
   sock.ev.on("messages.upsert", ({ messages }) => {
     for (const message of messages || []) {
       try {
-        saveWhatsAppMessage(userId, message, io);
+        if (isRevocation(message)) {
+          archiveRevocation(userId, message, io);
+        } else {
+          saveWhatsAppMessage(userId, message, io);
+        }
       } catch (error) {
-        console.error("Message save failed:", error.message);
+        console.error(
+          "Message processing failed:",
+          error.message
+        );
       }
     }
   });
 
-  // Detect message revocations.
+  // Handle message updates containing revocation data.
   sock.ev.on("messages.update", updates => {
-    for (const update of updates || []) {
-      const message = update.update?.message;
-
-      const isRevoked =
-        message?.protocolMessage?.type === 0 ||
-        message?.protocolMessage?.type ===
-          "REVOKE";
-
-      if (!isRevoked) continue;
-
-      const key = message.protocolMessage.key;
-
-      if (!key?.remoteJid || !key?.id) continue;
-
+    for (const item of updates || []) {
       try {
+        if (item.update?.message?.protocolMessage) {
+          archiveRevocation(
+            userId,
+            {
+              message: item.update.message
+            },
+            io
+          );
+        }
+      } catch (error) {
+        console.error(
+          "Message update failed:",
+          error.message
+        );
+      }
+    }
+  });
+
+  // Handle deletion events that provide message keys.
+  sock.ev.on("messages.delete", event => {
+    try {
+      for (const key of event?.keys || []) {
         markMessageDeleted(
           userId,
           key.remoteJid,
           key.id,
           io
         );
-      } catch (error) {
-        console.error(
-          "Deletion archive error:",
-          error.message
-        );
       }
+    } catch (error) {
+      console.error(
+        "Message deletion event failed:",
+        error.message
+      );
     }
+  });
+
+  // Save contacts received from WhatsApp.
+  sock.ev.on("contacts.upsert", contacts => {
+    saveWhatsAppContacts(userId, contacts, io);
+  });
+
+  sock.ev.on("contacts.update", contacts => {
+    saveWhatsAppContacts(userId, contacts, io);
   });
 
   sock.ev.on("connection.update", async update => {
@@ -150,7 +204,10 @@ export async function connectWhatsApp(userId, io) {
           qr: qrDataUrl
         });
       } catch (error) {
-        console.error("QR generation failed:", error.message);
+        console.error(
+          "QR generation failed:",
+          error.message
+        );
       }
     }
 
@@ -201,7 +258,10 @@ export async function connectWhatsApp(userId, io) {
 
       session.reconnectTimer = setTimeout(() => {
         connectWhatsApp(userId, io).catch(error => {
-          console.error("Reconnect failed:", error.message);
+          console.error(
+            "Reconnect failed:",
+            error.message
+          );
         });
       }, 3000);
     }
@@ -228,7 +288,10 @@ export async function disconnectWhatsApp(userId) {
       try {
         session.socket.end(undefined);
       } catch (error) {
-        console.error("Socket shutdown error:", error.message);
+        console.error(
+          "Socket shutdown error:",
+          error.message
+        );
       }
     }
   }
@@ -262,7 +325,10 @@ export async function logoutWhatsApp(userId) {
       try {
         await session.socket.logout();
       } catch (error) {
-        console.error("WhatsApp logout error:", error.message);
+        console.error(
+          "WhatsApp logout error:",
+          error.message
+        );
       }
     }
   }
@@ -271,7 +337,10 @@ export async function logoutWhatsApp(userId) {
 
   await fs.rm(
     path.join(sessionRoot, userId),
-    { recursive: true, force: true }
+    {
+      recursive: true,
+      force: true
+    }
   );
 
   db.prepare(`
