@@ -36,6 +36,12 @@ await fs.mkdir(sessionRoot, {
   mode: 0o700
 });
 
+export function getSessionQr(sessionInternalId) {
+  const session = sessions.get(sessionInternalId);
+
+  return session?.qr || null;
+}
+
 function isRevocation(message) {
   const protocol = message?.message?.protocolMessage;
 
@@ -100,7 +106,8 @@ export async function connectWhatsApp(sessionInternalId, io) {
     status: "connecting",
     socket: null,
     manualClose: false,
-    reconnectTimer: null
+    reconnectTimer: null,
+    qr: null
   };
 
   sessions.set(sessionInternalId, session);
@@ -194,6 +201,10 @@ export async function connectWhatsApp(sessionInternalId, io) {
         try {
           const qrDataUrl = await QRCode.toDataURL(qr);
 
+          if (sessions.get(sessionInternalId) !== session) return;
+
+          session.qr = qrDataUrl;
+
           io.to(`session:${sessionInternalId}`).emit("whatsapp:qr", {
             qr: qrDataUrl
           });
@@ -205,6 +216,7 @@ export async function connectWhatsApp(sessionInternalId, io) {
       if (connection === "open") {
         try {
           session.status = "connected";
+          session.qr = null;
 
           const phoneNumber = sock.user?.id
             ? sock.user.id.split(":")[0].split("@")[0]
@@ -236,6 +248,8 @@ export async function connectWhatsApp(sessionInternalId, io) {
       }
 
       if (connection === "close") {
+        session.qr = null;
+
         const statusCode =
           lastDisconnect?.error?.output?.statusCode;
 
