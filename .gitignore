@@ -1,0 +1,13 @@
+
+node_modules/
+.env
+.env.*
+!.env.example
+data/
+sessions/
+auth_info/
+*.db
+*.db-shm
+*.db-wal
+logs/
+.DS_Store
