@@ -1,5 +1,6 @@
 
 import "dotenv/config";
+
 import express from "express";
 import helmet from "helmet";
 import cors from "cors";
@@ -8,15 +9,21 @@ import { Server } from "socket.io";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import sessionsRoutes from "./routes/sessions.js";
-import messagesRoutes from "./routes/messages.js";
-import contactsRoutes from "./routes/contacts.js";
-import archiveRoutes from "./routes/archive.js";
+import sessionsRoutes from "./routes/sessions-postgres.js";
+import messagesRoutes from "./routes/messages-postgres.js";
+import contactsRoutes from "./routes/contacts-postgres.js";
+import archiveRoutes from "./routes/archive-postgres.js";
 
-import { getSessionQr } from "./whatsapp/manager.js";
-import { verifyPendingSessionKey } from "./whatsapp/session-store.js";
+import { getSessionQr } from "./whatsapp/manager-postgres.js";
+import {
+  verifyPendingSessionKey
+} from "./whatsapp/session-store-postgres.js";
 
-import "./db.js";
+import {
+  initializeDatabase,
+  closeDatabase,
+  query
+} from "./db-postgres.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -42,35 +49,41 @@ app.use(helmet({
 
 app.use(cors({ origin: allowedOrigin }));
 app.use(express.json({ limit: "1mb" }));
-
 app.use(express.static(publicPath));
 
 app.get("/", (req, res) => {
   res.sendFile(path.join(publicPath, "index.html"));
 });
 
-app.get("/api/health", (req, res) => {
-  res.json({
-    success: true,
-    application: "SCANTY WHATSAPP MANAGER",
-    status: "running"
-  });
+app.get("/api/health", async (req, res) => {
+  try {
+    await query("SELECT 1");
+
+    res.json({
+      success: true,
+      application: "SCANTY WHATSAPP MANAGER",
+      status: "running",
+      database: "connected"
+    });
+  } catch (error) {
+    console.error("Health database check failed:", error.message);
+
+    res.status(503).json({
+      success: false,
+      application: "SCANTY WHATSAPP MANAGER",
+      status: "degraded",
+      database: "unavailable"
+    });
+  }
 });
 
-// WhatsApp session creation and connection.
 app.use("/api/sessions", sessionsRoutes);
-
-// Session-isolated message history and search.
 app.use("/api/messages", messagesRoutes);
-
-// Session-isolated contacts and search.
 app.use("/api/contacts", contactsRoutes);
-
-// Session-isolated deleted-message archive.
 app.use("/api/archive", archiveRoutes);
 
-// Authenticate every live socket with its private session key.
-io.use((socket, next) => {
+// Authenticate every live socket using its private session key.
+io.use(async (socket, next) => {
   try {
     const internalId = socket.handshake.auth?.internalId;
     const accessKey = socket.handshake.auth?.accessKey;
@@ -79,7 +92,12 @@ io.use((socket, next) => {
       return next(new Error("Session credentials required."));
     }
 
-    if (!verifyPendingSessionKey(internalId, accessKey)) {
+    const valid = await verifyPendingSessionKey(
+      internalId,
+      accessKey
+    );
+
+    if (!valid) {
       return next(new Error("Invalid session credentials."));
     }
 
@@ -109,8 +127,42 @@ io.on("connection", socket => {
 
 const PORT = Number(process.env.PORT) || 3000;
 
-server.listen(PORT, "0.0.0.0", () => {
-  console.log(
-    `SCANTY WHATSAPP MANAGER running on port ${PORT}`
-  );
-});
+async function startServer() {
+  try {
+    await initializeDatabase();
+
+    server.listen(PORT, "0.0.0.0", () => {
+      console.log(
+        `SCANTY WHATSAPP MANAGER running on port ${PORT}`
+      );
+    });
+  } catch (error) {
+    console.error(
+      "Application startup failed:",
+      error.message
+    );
+
+    process.exitCode = 1;
+  }
+}
+
+async function shutdown(signal) {
+  console.log(`${signal} received. Shutting down...`);
+
+  io.close();
+
+  server.close(async () => {
+    try {
+      await closeDatabase();
+    } catch (error) {
+      console.error("Database shutdown failed:", error.message);
+    }
+
+    process.exit(0);
+  });
+}
+
+process.once("SIGTERM", () => shutdown("SIGTERM"));
+process.once("SIGINT", () => shutdown("SIGINT"));
+
+startServer();
