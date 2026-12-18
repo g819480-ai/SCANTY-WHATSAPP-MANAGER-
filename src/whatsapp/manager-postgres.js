@@ -28,6 +28,8 @@ import { query } from "../db-postgres.js";
 const logger = pino({ level: "silent" });
 const sessions = new Map();
 
+let shuttingDown = false;
+
 function logError(label, error) {
   console.error(label, error?.message || error);
 }
@@ -70,6 +72,10 @@ export function getConnectionStatus(sessionInternalId) {
 }
 
 export async function connectWhatsApp(sessionInternalId, io) {
+  if (shuttingDown) {
+    throw new Error("Server is shutting down.");
+  }
+
   if (!sessionInternalId) {
     throw new Error("A valid internal session ID is required.");
   }
@@ -98,6 +104,10 @@ export async function connectWhatsApp(sessionInternalId, io) {
 
     const { state, saveCreds } =
       await usePostgresAuthState(sessionInternalId);
+
+    if (shuttingDown || sessions.get(sessionInternalId) !== session) {
+      return { status: "stopping" };
+    }
 
     const sock = makeWASocket({
       auth: state,
@@ -180,15 +190,20 @@ export async function connectWhatsApp(sessionInternalId, io) {
     });
 
     sock.ev.on("connection.update", async update => {
-      const { connection, lastDisconnect, qr } = update;
-
       if (sessions.get(sessionInternalId) !== session) return;
+
+      const { connection, lastDisconnect, qr } = update;
 
       if (qr) {
         try {
           const qrDataUrl = await QRCode.toDataURL(qr);
 
-          if (sessions.get(sessionInternalId) !== session) return;
+          if (
+            shuttingDown ||
+            sessions.get(sessionInternalId) !== session
+          ) {
+            return;
+          }
 
           session.qr = qrDataUrl;
 
@@ -212,7 +227,12 @@ export async function connectWhatsApp(sessionInternalId, io) {
             phoneNumber
           );
 
-          if (sessions.get(sessionInternalId) !== session) return;
+          if (
+            shuttingDown ||
+            sessions.get(sessionInternalId) !== session
+          ) {
+            return;
+          }
 
           session.status = "connected";
           session.qr = null;
@@ -245,6 +265,14 @@ export async function connectWhatsApp(sessionInternalId, io) {
       if (connection === "close") {
         session.qr = null;
 
+        // A server shutdown must preserve the saved DB status.
+        if (shuttingDown || session.manualClose) {
+          if (sessions.get(sessionInternalId) === session) {
+            sessions.delete(sessionInternalId);
+          }
+          return;
+        }
+
         const statusCode =
           lastDisconnect?.error?.output?.statusCode;
 
@@ -270,18 +298,16 @@ export async function connectWhatsApp(sessionInternalId, io) {
           }
         );
 
-        if (session.manualClose || loggedOut) {
-          if (sessions.get(sessionInternalId) === session) {
-            sessions.delete(sessionInternalId);
-          }
+        if (loggedOut) {
+          sessions.delete(sessionInternalId);
           return;
         }
 
-        if (sessions.get(sessionInternalId) === session) {
-          sessions.delete(sessionInternalId);
-        }
+        sessions.delete(sessionInternalId);
 
         session.reconnectTimer = setTimeout(() => {
+          if (shuttingDown) return;
+
           connectWhatsApp(sessionInternalId, io).catch(error => {
             logError("WhatsApp reconnect failed:", error);
           });
@@ -295,10 +321,12 @@ export async function connectWhatsApp(sessionInternalId, io) {
       sessions.delete(sessionInternalId);
     }
 
-    await updateSessionStatus(
-      sessionInternalId,
-      "error"
-    ).catch(err => logError("Session error status failed:", err));
+    if (!shuttingDown) {
+      await updateSessionStatus(
+        sessionInternalId,
+        "error"
+      ).catch(err => logError("Session error status failed:", err));
+    }
 
     throw error;
   }
@@ -314,13 +342,13 @@ export async function disconnectWhatsApp(sessionInternalId) {
       clearTimeout(session.reconnectTimer);
     }
 
+    sessions.delete(sessionInternalId);
+
     try {
       session.socket?.end(undefined);
     } catch (error) {
       logError("Socket shutdown failed:", error);
     }
-
-    sessions.delete(sessionInternalId);
   }
 
   await updateSessionStatus(
@@ -341,13 +369,13 @@ export async function logoutWhatsApp(sessionInternalId) {
       clearTimeout(session.reconnectTimer);
     }
 
+    sessions.delete(sessionInternalId);
+
     try {
       await session.socket?.logout();
     } catch (error) {
       logError("WhatsApp logout failed:", error);
     }
-
-    sessions.delete(sessionInternalId);
   }
 
   await query(
@@ -362,4 +390,35 @@ export async function logoutWhatsApp(sessionInternalId) {
   );
 
   return { status: "logged_out" };
+}
+
+export async function stopAllWhatsApp() {
+  shuttingDown = true;
+
+  const activeSessions = [...sessions.entries()];
+
+  for (const [sessionInternalId, session] of activeSessions) {
+    session.manualClose = true;
+
+    if (session.reconnectTimer) {
+      clearTimeout(session.reconnectTimer);
+      session.reconnectTimer = null;
+    }
+
+    // Remove first so late socket events cannot change saved DB status.
+    sessions.delete(sessionInternalId);
+
+    try {
+      session.socket?.end(undefined);
+    } catch (error) {
+      logError(
+        `Could not stop WhatsApp session ${sessionInternalId}:`,
+        error
+      );
+    }
+  }
+
+  console.log(
+    `Stopped ${activeSessions.length} WhatsApp socket(s) for server shutdown.`
+  );
 }
