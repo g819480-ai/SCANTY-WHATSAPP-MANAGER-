@@ -1,112 +1,183 @@
 
-import { Router } from "express";
-import { authenticate } from "../middleware/auth.js";
+import express from "express";
 import db from "../db.js";
+import { authenticateSession } from "../middleware/session-auth.js";
 
-const router = Router();
+const router = express.Router();
 
-router.use(authenticate);
+function isPrivateChat(chatId) {
+  return (
+    typeof chatId === "string" &&
+    (
+      chatId.endsWith("@s.whatsapp.net") ||
+      chatId.endsWith("@lid")
+    )
+  );
+}
 
-// List private conversations belonging to this user.
-router.get("/chats", (req, res) => {
-  const chats = db.prepare(`
-    SELECT
-      chat_id,
-      MAX(timestamp) AS last_message_time,
-      COUNT(*) AS message_count,
-      SUM(CASE WHEN is_deleted = 1 THEN 1 ELSE 0 END) AS deleted_count
-    FROM messages
-    WHERE user_id = ?
-      AND chat_id NOT LIKE '%@g.us'
-      AND chat_id NOT LIKE '%@broadcast'
-    GROUP BY chat_id
-    ORDER BY last_message_time DESC
-  `).all(req.user.id);
+// Every endpoint requires the private credentials
+// belonging to the requested WhatsApp session.
+router.use("/:internalId", authenticateSession);
 
-  res.json({ success: true, chats });
-});
+// List private chats with their latest captured message.
+router.get("/:internalId/chats", (req, res) => {
+  try {
+    const chats = db.prepare(`
+      SELECT
+        m.chat_id,
+        COUNT(*) AS message_count,
+        MAX(m.timestamp) AS last_message_time,
+        (
+          SELECT latest.body
+          FROM messages AS latest
+          WHERE latest.session_id = m.session_id
+            AND latest.chat_id = m.chat_id
+          ORDER BY latest.timestamp DESC
+          LIMIT 1
+        ) AS last_message,
+        (
+          SELECT latest.direction
+          FROM messages AS latest
+          WHERE latest.session_id = m.session_id
+            AND latest.chat_id = m.chat_id
+          ORDER BY latest.timestamp DESC
+          LIMIT 1
+        ) AS last_message_direction
+      FROM messages AS m
+      WHERE m.session_id = ?
+        AND (
+          m.chat_id LIKE '%@s.whatsapp.net'
+          OR m.chat_id LIKE '%@lid'
+        )
+      GROUP BY m.session_id, m.chat_id
+      ORDER BY last_message_time DESC
+      LIMIT 500
+    `).all(req.sessionInternalId);
 
-// Retrieve messages from one private conversation.
-router.get("/history/:chatId", (req, res) => {
-  const chatId = req.params.chatId;
+    res.json({
+      success: true,
+      chats
+    });
+  } catch (error) {
+    console.error("Chat list error:", error);
 
-  if (
-    !chatId.endsWith("@s.whatsapp.net") &&
-    !chatId.endsWith("@lid")
-  ) {
-    return res.status(400).json({
-      error: "Invalid private chat"
+    res.status(500).json({
+      success: false,
+      error: "Could not load chats."
     });
   }
-
-  const limit = Math.min(
-    Math.max(Number(req.query.limit) || 50, 1),
-    100
-  );
-
-  const before = Number(req.query.before) || null;
-
-  const messages = db.prepare(`
-    SELECT
-      message_id,
-      chat_id,
-      sender,
-      body,
-      direction,
-      timestamp,
-      is_deleted
-    FROM messages
-    WHERE user_id = ?
-      AND chat_id = ?
-      AND (? IS NULL OR timestamp < ?)
-    ORDER BY timestamp DESC
-    LIMIT ?
-  `).all(
-    req.user.id,
-    chatId,
-    before,
-    before,
-    limit
-  );
-
-  res.json({
-    success: true,
-    messages: messages.reverse()
-  });
 });
 
-// Search captured private messages.
-router.get("/search", (req, res) => {
-  const query = String(req.query.q || "").trim();
+// Retrieve message history for one private chat.
+router.get("/:internalId/history/:chatId", (req, res) => {
+  try {
+    const chatId = req.params.chatId;
 
-  if (query.length < 2 || query.length > 100) {
-    return res.status(400).json({
-      error: "Search must contain 2–100 characters"
+    if (!isPrivateChat(chatId)) {
+      return res.status(400).json({
+        success: false,
+        error: "Only private chats are supported."
+      });
+    }
+
+    const limit = Math.min(
+      Math.max(Number.parseInt(req.query.limit, 10) || 50, 1),
+      100
+    );
+
+    const before = Number(req.query.before) || Date.now() + 1;
+
+    const messages = db.prepare(`
+      SELECT
+        id,
+        chat_id,
+        message_id,
+        sender,
+        body,
+        direction,
+        timestamp,
+        is_deleted
+      FROM messages
+      WHERE session_id = ?
+        AND chat_id = ?
+        AND timestamp < ?
+      ORDER BY timestamp DESC
+      LIMIT ?
+    `).all(
+      req.sessionInternalId,
+      chatId,
+      before,
+      limit
+    );
+
+    res.json({
+      success: true,
+      messages: messages.reverse()
+    });
+  } catch (error) {
+    console.error("Message history error:", error);
+
+    res.status(500).json({
+      success: false,
+      error: "Could not load message history."
     });
   }
+});
 
-  const results = db.prepare(`
-    SELECT
-      message_id,
-      chat_id,
-      sender,
-      body,
-      direction,
-      timestamp,
-      is_deleted
-    FROM messages
-    WHERE user_id = ?
-      AND chat_id NOT LIKE '%@g.us'
-      AND chat_id NOT LIKE '%@broadcast'
-      AND body LIKE ?
-    ORDER BY timestamp DESC
-    LIMIT 100
-  `).all(req.user.id, `%${query}%`);
+// Search captured messages within this session only.
+router.get("/:internalId/search", (req, res) => {
+  try {
+    const query = String(req.query.q || "").trim();
 
-  res.json({
-    success: true,
-    results
-  });
+    if (query.length < 2 || query.length > 200) {
+      return res.status(400).json({
+        success: false,
+        error: "Search must contain between 2 and 200 characters."
+      });
+    }
+
+    const limit = Math.min(
+      Math.max(Number.parseInt(req.query.limit, 10) || 50, 1),
+      100
+    );
+
+    const messages = db.prepare(`
+      SELECT
+        id,
+        chat_id,
+        message_id,
+        sender,
+        body,
+        direction,
+        timestamp,
+        is_deleted
+      FROM messages
+      WHERE session_id = ?
+        AND (
+          chat_id LIKE '%@s.whatsapp.net'
+          OR chat_id LIKE '%@lid'
+        )
+        AND body LIKE ?
+      ORDER BY timestamp DESC
+      LIMIT ?
+    `).all(
+      req.sessionInternalId,
+      `%${query}%`,
+      limit
+    );
+
+    res.json({
+      success: true,
+      messages
+    });
+  } catch (error) {
+    console.error("Message search error:", error);
+
+    res.status(500).json({
+      success: false,
+      error: "Message search failed."
+    });
+  }
 });
 
 export default router;
